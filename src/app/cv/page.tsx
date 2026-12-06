@@ -1,16 +1,38 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Printer, Minimize2, ExternalLink } from "lucide-react";
 import { profile } from "@/data/profile";
 import { API_DATA } from "@/data/apiData";
+import { siteName } from "@/lib/site";
 
 export default function CvPage() {
   const [compact, setCompact] = useState(false);
 
+  // ?compact=1 loads the compact layout (also used to print a shorter PDF).
+  useEffect(() => {
+    const syncCompact = () => {
+      setCompact(new URLSearchParams(window.location.search).get("compact") === "1");
+    };
+    syncCompact();
+    window.addEventListener("popstate", syncCompact);
+    return () => window.removeEventListener("popstate", syncCompact);
+  }, []);
+
   const handlePrint = () => {
     window.print();
+  };
+
+  const setCompactMode = (next: boolean) => {
+    setCompact(next);
+    const url = new URL(window.location.href);
+    if (next) {
+      url.searchParams.set("compact", "1");
+    } else {
+      url.searchParams.delete("compact");
+    }
+    window.history.replaceState(null, "", url.toString());
   };
 
   type CvProject = {
@@ -32,7 +54,7 @@ const projects = (API_DATA["/projects"] as { data: CvProject[] }).data;
 };
 
   return (
-    <div className={`min-h-screen bg-white text-[#16181d] font-sans antialiased selection:bg-black selection:text-white`}>
+    <div className={`min-h-screen bg-white text-[#16181d] font-sans antialiased selection:bg-black selection:text-white [color-scheme:light]`}>
       <main id="main-content" className={`max-w-[1080px] mx-auto px-4 sm:px-8 ${compact ? "py-4" : "py-6 sm:py-10"}`}>
         {/* Navigation / Actions Bar */}
         <div className={`flex flex-wrap items-center justify-between gap-4 border-b border-[#e2e3e1] print:hidden ${compact ? "pb-2" : "pb-4"}`}>
@@ -48,7 +70,7 @@ const projects = (API_DATA["/projects"] as { data: CvProject[] }).data;
           <div className="flex items-center gap-2 font-mono text-xs whitespace-nowrap shrink-0">
             <button
               type="button"
-              onClick={() => setCompact(!compact)}
+              onClick={() => setCompactMode(!compact)}
               aria-pressed={compact}
               className={`px-2.5 sm:px-3 py-1.5 min-h-[36px] border border-[#9ca3af] transition-colors flex items-center gap-1.5 whitespace-nowrap ${
                 compact ? "bg-black text-white border-black font-semibold" : "hover:bg-neutral-100"
@@ -81,7 +103,7 @@ const projects = (API_DATA["/projects"] as { data: CvProject[] }).data;
             </span>
           </div>
           <p className="font-mono text-xs sm:text-[13px] text-[#4a5058] mt-0.5">
-            {profile.location} • open to backend roles and contracts
+            {profile.location} · open to {profile.availableFor[0]} and {profile.availableFor[1]}
           </p>
           <p className={`text-[#33383f] max-w-4xl leading-relaxed ${compact ? "mt-1.5 text-xs sm:text-[13px]" : "mt-3 text-sm sm:text-base"}`}>
             {profile.summary}
@@ -95,10 +117,10 @@ const projects = (API_DATA["/projects"] as { data: CvProject[] }).data;
               github.com/{profile.github}
             </a>
             <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-black underline underline-offset-2">
-              linkedin.com/in/bayuerich
+              {profile.linkedin.replace(/^https?:\/\//, "")}
             </a>
             <Link href="/" className="hover:text-black underline underline-offset-2">
-              bayue.my.id (API Console)
+              {siteName} (API Console)
             </Link>
           </div>
         </header>
@@ -116,7 +138,7 @@ const projects = (API_DATA["/projects"] as { data: CvProject[] }).data;
                 <div>
                   <span className="inline-block bg-black text-white px-1.5 py-0.5 text-[11px] mb-1">Backend</span>
                   <div className="flex flex-wrap gap-1">
-                    {profile.skills.backend.concat(profile.skills.languages).slice(0, 6).map((item) => (
+                    {profile.skills.backend.map((item) => (
                       <span key={item} className="bg-neutral-100 border border-[#e2e3e1] px-1.5 py-0.5 text-xs text-[#33383f]">
                         {item}
                       </span>
@@ -126,7 +148,7 @@ const projects = (API_DATA["/projects"] as { data: CvProject[] }).data;
                 <div>
                   <span className="inline-block bg-black text-white px-1.5 py-0.5 text-[11px] mb-1">Databases</span>
                   <div className="flex flex-wrap gap-1">
-                    {profile.skills.database.map((item) => (
+                    {profile.skills.databases.map((item) => (
                       <span key={item} className="bg-neutral-100 border border-[#e2e3e1] px-1.5 py-0.5 text-xs text-[#33383f]">
                         {item}
                       </span>
@@ -136,7 +158,7 @@ const projects = (API_DATA["/projects"] as { data: CvProject[] }).data;
                 <div>
                   <span className="inline-block bg-black text-white px-1.5 py-0.5 text-[11px] mb-1">Cloud & DevOps</span>
                   <div className="flex flex-wrap gap-1">
-                    {profile.skills.cloud.concat(profile.skills.devops).map((item) => (
+                    {profile.skills.cloud_operations.map((item) => (
                       <span key={item} className="bg-neutral-100 border border-[#e2e3e1] px-1.5 py-0.5 text-xs text-[#33383f]">
                         {item}
                       </span>
@@ -214,7 +236,7 @@ const projects = (API_DATA["/projects"] as { data: CvProject[] }).data;
               </h2>
               <div className={`${compact ? "space-y-2.5" : "space-y-5"}`}>
                 {profile.experience.map((exp) => (
-                  <div key={exp.company} className={`border-b border-[#e2e3e1] last:border-b-0 ${compact ? "pb-2" : "pb-4"}`}>
+                  <div key={exp.company} className={`border-b border-[#e2e3e1] last:border-b-0 print:break-inside-avoid ${compact ? "pb-2" : "pb-4"}`}>
                     <div className="flex flex-wrap items-baseline justify-between gap-1">
                       <div className="flex items-baseline gap-2">
                         <h3 className={`font-bold text-[#16181d] ${compact ? "text-sm" : "text-sm sm:text-base"}`}>{exp.company}</h3>
@@ -241,7 +263,7 @@ const projects = (API_DATA["/projects"] as { data: CvProject[] }).data;
               </h2>
               <div className={`${compact ? "space-y-2" : "space-y-4"}`}>
                 {projects.map((proj) => (
-                  <div key={proj.name} className={`border-b border-[#e2e3e1] last:border-b-0 ${compact ? "pb-1.5" : "pb-3"}`}>
+                  <div key={proj.name} className={`border-b border-[#e2e3e1] last:border-b-0 print:break-inside-avoid ${compact ? "pb-1.5" : "pb-3"}`}>
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <div className="flex items-baseline gap-2">
                         <a

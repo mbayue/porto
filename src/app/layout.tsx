@@ -1,7 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Fira_Code, Inter } from "next/font/google";
 import "./globals.css";
-import { siteUrl } from "@/lib/site";
+import { siteName, siteUrl } from "@/lib/site";
+import { profile } from "@/data/profile";
+import { API_DATA } from "@/data/apiData";
+
+const endpointCount =
+  (API_DATA["/"] as { endpoints: string[] }).endpoints.length + 1;
+const projectCount = profile.projects.length;
 
 const firaCode = Fira_Code({
   variable: "--font-mono",
@@ -17,37 +23,37 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Bayu Erich — Backend Engineer | API Console",
-  description: "Portfolio of Bayu Erich, Backend Engineer in Indonesia. Served as an API: query endpoints for projects, experience, stack, and contact.",
+  title: `${profile.shortName} — ${profile.role} | API Console`,
+  description: `Portfolio of ${profile.shortName}, ${profile.role} in ${profile.location}. Served as an API: query endpoints for projects, experience, stack, and contact.`,
   icons: {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",
     apple: "/favicon.svg",
   },
-  keywords: ["Bayu Erich", "mbayue", "backend engineer", "api", "nextjs", "typescript", "go", "nodejs", "databases", "indonesia"],
-  authors: [{ name: "Bayu Erich", url: "https://github.com/mbayue" }],
+  keywords: [profile.shortName, profile.github, profile.role.toLowerCase(), "api", "nextjs", "typescript", "go", "nodejs", "databases", "indonesia"],
+  authors: [{ name: profile.shortName, url: `https://github.com/${profile.github}` }],
   alternates: {
     canonical: "/",
   },
   openGraph: {
-    title: "Bayu Erich — Backend Engineer | API Console",
-    description: "Backend engineer in Jakarta, Indonesia. 9 API endpoints. 7 shipped projects. Live GitHub data. Query it with curl.",
-    url: "https://bayue.my.id",
-    siteName: "bayue.my.id",
+    title: `${profile.shortName} — ${profile.role} | API Console`,
+    description: `${profile.role} in ${profile.location}. ${endpointCount} API endpoints. ${projectCount} shipped projects. Live GitHub data. Query it with curl.`,
+    url: siteUrl,
+    siteName,
     type: "website",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Bayu Erich — Backend Engineer API Console",
+        alt: `${profile.shortName} — ${profile.role} API Console`,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Bayu Erich — Backend Engineer | API Console",
-    description: "Backend engineer in Jakarta, Indonesia. 9 API endpoints. 7 shipped projects. Live GitHub data. Query it with curl.",
+    title: `${profile.shortName} — ${profile.role} | API Console`,
+    description: `${profile.role} in ${profile.location}. ${endpointCount} API endpoints. ${projectCount} shipped projects. Live GitHub data. Query it with curl.`,
     images: ["/og-image.png"],
   },
 };
@@ -59,28 +65,25 @@ export const viewport: Viewport = {
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
-  name: "Bayu Erich",
-  url: "https://bayue.my.id",
-  image: "https://bayue.my.id/og-image.png",
-  jobTitle: "Backend Engineer",
-  email: "mailto:bayu.erich@gmail.com",
+  name: profile.name,
+  url: siteUrl,
+  image: `${siteUrl}/og-image.png`,
+  jobTitle: profile.role,
+  email: `mailto:${profile.email}`,
   address: {
     "@type": "PostalAddress",
-    addressLocality: "Jakarta",
-    addressRegion: "DKI Jakarta",
-    addressCountry: "ID",
+    addressLocality: profile.address.locality,
+    addressRegion: profile.address.region,
+    addressCountry: profile.address.country,
   },
   sameAs: [
-    "https://github.com/mbayue",
-    "https://www.linkedin.com/in/bayuerich/",
+    `https://github.com/${profile.github}`,
+    profile.linkedin,
   ],
   knowsAbout: [
     "Backend engineering",
     "REST API design",
-    "TypeScript",
-    "Go",
-    "PostgreSQL",
-    "Linux",
+    ...profile.skills.backend,
   ],
 };
 
