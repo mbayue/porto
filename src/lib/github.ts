@@ -18,6 +18,56 @@ type GithubEvent = {
   };
 };
 
+type CommitEvent = GithubEvent & {
+  repo: { name: string };
+  payload: { head: string };
+};
+
+type GithubActivity = { repo: string; date: string; message: string };
+
+async function getCommitMessagesGraphQL(
+  events: CommitEvent[],
+  headers: Record<string, string>
+): Promise<Record<string, string>> {
+  if (events.length === 0) return {};
+
+  let query = "query {\n";
+  events.forEach((e, i) => {
+    const [owner, name] = e.repo.name.split("/");
+    query += `  repo${i}: repository(owner: "${owner}", name: "${name}") {
+    object(oid: "${e.payload.head}") {
+      ... on Commit { message }
+    }
+  }\n`;
+  });
+  query += "}";
+
+  try {
+    const res = await fetch("https://api.github.com/graphql", {
+      method: "POST",
+      headers: {
+        ...headers,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ query }),
+      signal: AbortSignal.timeout(5000),
+      next: { revalidate: 3600 },
+    });
+    if (!res.ok) return {};
+    const { data } = await res.json();
+    const results: Record<string, string> = {};
+    if (data) {
+      events.forEach((e, i) => {
+        const msg = data[`repo${i}`]?.object?.message;
+        if (msg) results[e.payload.head] = msg;
+      });
+    }
+    return results;
+  } catch {
+    return {};
+  }
+}
+
 async function getCommitMessage(repoName: string, sha: string, headers: Record<string, string>) {
   try {
     const res = await fetch(`https://api.github.com/repos/${repoName}/commits/${sha}`, {
@@ -68,68 +118,105 @@ export async function getLiveGithubData() {
     }
 
     const userData = await userRes.value.json();
-    type GithubActivity = { repo: string; date: string; message: string };
     let recentActivity: GithubActivity[] =
       (API_DATA["/github"] as { recent_activity?: GithubActivity[] }).recent_activity ?? [];
 
     if (eventsRes.status === "fulfilled" && eventsRes.value.ok) {
       const events = await eventsRes.value.json();
       if (Array.isArray(events) && events.length > 0) {
-        recentActivity = await Promise.all(
-          events.slice(0, 6).map(async (e: GithubEvent) => {
-            let message = "Repository activity";
+        const slicedEvents = events.slice(0, 6) as GithubEvent[];
+        let commitMessageMap: Record<string, string> = {};
 
-            if (e.type === "PushEvent") {
-              const commits = Array.isArray(e.payload?.commits) ? e.payload.commits : [];
-              let commitMsg = commits.find(
-                (c) => c?.message && c.message.trim().length > 0
-              )?.message;
+        const eventsToFetch = slicedEvents.filter((e): e is CommitEvent => {
+          if (e.type !== "PushEvent") return false;
+          const commits = Array.isArray(e.payload?.commits) ? e.payload.commits : [];
+          const commitMsg = commits.find(
+            (c) => c?.message && c.message.trim().length > 0
+          )?.message;
+          return !commitMsg && Boolean(e.payload?.head) && Boolean(e.repo?.name);
+        });
 
-              // If event payload has no commit messages (standard GitHub behavior for pushes), fetch from commits API by head sha
-              if (!commitMsg && e.payload?.head && e.repo?.name) {
-                commitMsg = await getCommitMessage(e.repo.name, e.payload.head, headers);
-              }
+        if (eventsToFetch.length > 0) {
+          if (token) {
+            const graphQLMessages = await getCommitMessagesGraphQL(eventsToFetch, headers);
+            commitMessageMap = graphQLMessages;
+            const missingEvents = eventsToFetch.filter(
+              (e) => !commitMessageMap[e.payload.head]
+            );
+            if (missingEvents.length > 0) {
+              const msgs = await Promise.all(
+                missingEvents.map((e) =>
+                  getCommitMessage(e.repo.name, e.payload.head, headers)
+                )
+              );
+              missingEvents.forEach((e, i) => {
+                if (msgs[i]) commitMessageMap[e.payload.head] = msgs[i] as string;
+              });
+            }
+          } else {
+            const msgs = await Promise.all(
+              eventsToFetch.map((e) =>
+                getCommitMessage(e.repo.name, e.payload.head, headers)
+              )
+            );
+            eventsToFetch.forEach((e, i) => {
+              if (msgs[i]) commitMessageMap[e.payload.head] = msgs[i] as string;
+            });
+          }
+        }
 
-              if (commitMsg) {
-                message = commitMsg.split("\n")[0];
-              } else if (e.payload?.ref) {
-                const branch = e.payload.ref.replace("refs/heads/", "");
-                const count = e.payload.size || e.payload.distinct_size || commits.length;
-                message = count > 1 ? `Pushed ${count} commits to ${branch}` : `Pushed to ${branch}`;
-              } else {
-                message = "Pushed code changes";
-              }
-            } else if (e.type === "WatchEvent") {
-              message = "Starred repository";
-            } else if (e.type === "CreateEvent") {
-              const refType = e.payload?.ref_type || "repository";
-              const ref = e.payload?.ref ? ` ${e.payload.ref}` : "";
-              message = `Created ${refType}${ref}`;
-            } else if (e.type === "PullRequestEvent") {
-              const action = e.payload?.action || "opened";
-              const title = e.payload?.pull_request?.title;
-              message = title ? `${action} PR: ${title}` : `${action} pull request`;
-            } else if (e.type === "IssuesEvent") {
-              const action = e.payload?.action || "opened";
-              const title = e.payload?.issue?.title;
-              message = title ? `${action} issue: ${title}` : `${action} issue`;
-            } else if (e.type === "ForkEvent") {
-              message = `Forked repository`;
+        recentActivity = slicedEvents.map((e) => {
+          let message = "Repository activity";
+
+          if (e.type === "PushEvent") {
+            const commits = Array.isArray(e.payload?.commits) ? e.payload.commits : [];
+            let commitMsg = commits.find(
+              (c) => c?.message && c.message.trim().length > 0
+            )?.message;
+
+            if (!commitMsg && e.payload?.head) {
+              commitMsg = commitMessageMap[e.payload.head];
             }
 
-            const dateStr = new Date(e.created_at ?? 0).toLocaleDateString(undefined, {
-              month: "short",
-              day: "numeric",
-              timeZone: "UTC",
-            });
+            if (commitMsg) {
+              message = commitMsg.split("\n")[0];
+            } else if (e.payload?.ref) {
+              const branch = e.payload.ref.replace("refs/heads/", "");
+              const count = e.payload.size || e.payload.distinct_size || commits.length;
+              message = count > 1 ? `Pushed ${count} commits to ${branch}` : `Pushed to ${branch}`;
+            } else {
+              message = "Pushed code changes";
+            }
+          } else if (e.type === "WatchEvent") {
+            message = "Starred repository";
+          } else if (e.type === "CreateEvent") {
+            const refType = e.payload?.ref_type || "repository";
+            const ref = e.payload?.ref ? ` ${e.payload.ref}` : "";
+            message = `Created ${refType}${ref}`;
+          } else if (e.type === "PullRequestEvent") {
+            const action = e.payload?.action || "opened";
+            const title = e.payload?.pull_request?.title;
+            message = title ? `${action} PR: ${title}` : `${action} pull request`;
+          } else if (e.type === "IssuesEvent") {
+            const action = e.payload?.action || "opened";
+            const title = e.payload?.issue?.title;
+            message = title ? `${action} issue: ${title}` : `${action} issue`;
+          } else if (e.type === "ForkEvent") {
+            message = `Forked repository`;
+          }
 
-            return {
-              repo: e.repo?.name || "mbayue",
-              date: dateStr,
-              message,
-            };
-          })
-        );
+          const dateStr = new Date(e.created_at ?? 0).toLocaleDateString(undefined, {
+            month: "short",
+            day: "numeric",
+            timeZone: "UTC",
+          });
+
+          return {
+            repo: e.repo?.name || "mbayue",
+            date: dateStr,
+            message,
+          };
+        });
       }
     }
 
