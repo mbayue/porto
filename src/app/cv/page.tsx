@@ -13,8 +13,23 @@ export default function CvPage() {
     window.print();
   };
 
-  const projects = API_DATA["/projects"].data;
-  const github = API_DATA["/github"];
+  type CvProject = {
+  name: string;
+  url: string;
+  description?: string;
+  category?: string;
+  tags?: string[];
+  stars?: number;
+};
+
+const projects = (API_DATA["/projects"] as { data: CvProject[] }).data;
+  const github = API_DATA["/github"] as {
+  public_repositories: number;
+  original_projects: number;
+  repository_stars: number;
+  followers: number;
+  languages: Record<string, number>;
+};
 
   return (
     <div className={`min-h-screen bg-white text-[#16181d] font-sans antialiased selection:bg-black selection:text-white`}>
@@ -225,7 +240,7 @@ export default function CvPage() {
                 Selected Projects
               </h2>
               <div className={`${compact ? "space-y-2" : "space-y-4"}`}>
-                {projects.map((proj: any) => (
+                {projects.map((proj) => (
                   <div key={proj.name} className={`border-b border-[#e2e3e1] last:border-b-0 ${compact ? "pb-1.5" : "pb-3"}`}>
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <div className="flex items-baseline gap-2">

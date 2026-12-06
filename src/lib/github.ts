@@ -87,13 +87,15 @@ export async function getLiveGithubData() {
 
     if (userRes.status !== "fulfilled" || !userRes.value.ok) {
       return {
-        ...API_DATA["/github"],
+        ...(API_DATA["/github"] as Record<string, unknown>),
         _meta: { source: "snapshot_fallback", status: "cached" },
       };
     }
 
     const userData = await userRes.value.json();
-    let recentActivity = API_DATA["/github"].recent_activity;
+    type GithubActivity = { repo: string; date: string; message: string };
+    let recentActivity: GithubActivity[] =
+      (API_DATA["/github"] as { recent_activity?: GithubActivity[] }).recent_activity ?? [];
 
     if (eventsRes.status === "fulfilled" && eventsRes.value.ok) {
       const events = await eventsRes.value.json();
@@ -208,8 +210,50 @@ export async function getLiveGithubData() {
     };
   } catch {
     return {
-      ...API_DATA["/github"],
+      ...(API_DATA["/github"] as Record<string, unknown>),
       _meta: { source: "snapshot_fallback", status: "cached" },
     };
   }
+}
+
+/** Current star counts for the given repositories, keyed by `owner/name`. */
+export async function getRepoStars(
+  fullNames: readonly string[]
+): Promise<Record<string, number>> {
+  if (fullNames.length === 0) return {};
+
+  const token = process.env.GITHUB_PAT || process.env.GITHUB_TOKEN;
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "mbayue-portfolio",
+  };
+  if (token) {
+    headers.Authorization = token.startsWith("github_pat_")
+      ? `Bearer ${token.trim()}`
+      : `token ${token.trim()}`;
+  }
+
+  const results = await Promise.allSettled(
+    fullNames.map(async (fullName) => {
+      const res = await fetch(`https://api.github.com/repos/${fullName}`, {
+        headers,
+        signal: AbortSignal.timeout(5000),
+        next: { revalidate: 3600 },
+      });
+      if (!res.ok) throw new Error(`GitHub ${res.status}`);
+      const data = await res.json();
+      if (typeof data.stargazers_count !== "number") {
+        throw new Error("missing stargazers_count");
+      }
+      return [fullName, data.stargazers_count] as const;
+    })
+  );
+
+  const stars: Record<string, number> = {};
+  for (const result of results) {
+    if (result.status === "fulfilled") {
+      stars[result.value[0]] = result.value[1];
+    }
+  }
+  return stars;
 }
