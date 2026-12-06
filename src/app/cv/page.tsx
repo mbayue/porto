@@ -23,6 +23,17 @@ export default function CvPage() {
     window.print();
   };
 
+  const setCompactMode = (next: boolean) => {
+    setCompact(next);
+    const url = new URL(window.location.href);
+    if (next) {
+      url.searchParams.set("compact", "1");
+    } else {
+      url.searchParams.delete("compact");
+    }
+    window.history.replaceState(null, "", url.toString());
+  };
+
   type CvProject = {
   name: string;
   url: string;
@@ -58,7 +69,7 @@ const projects = (API_DATA["/projects"] as { data: CvProject[] }).data;
           <div className="flex items-center gap-2 font-mono text-xs whitespace-nowrap shrink-0">
             <button
               type="button"
-              onClick={() => setCompact(!compact)}
+              onClick={() => setCompactMode(!compact)}
               aria-pressed={compact}
               className={`px-2.5 sm:px-3 py-1.5 min-h-[36px] border border-[#9ca3af] transition-colors flex items-center gap-1.5 whitespace-nowrap ${
                 compact ? "bg-black text-white border-black font-semibold" : "hover:bg-neutral-100"
