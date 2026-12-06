@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Printer, Minimize2, ExternalLink } from "lucide-react";
 import { profile } from "@/data/profile";
@@ -8,6 +8,16 @@ import { API_DATA } from "@/data/apiData";
 
 export default function CvPage() {
   const [compact, setCompact] = useState(false);
+
+  // ?compact=1 loads the compact layout (also used to print a shorter PDF).
+  useEffect(() => {
+    const syncCompact = () => {
+      if (new URLSearchParams(window.location.search).get("compact") === "1") {
+        setCompact(true);
+      }
+    };
+    syncCompact();
+  }, []);
 
   const handlePrint = () => {
     window.print();
@@ -214,7 +224,7 @@ const projects = (API_DATA["/projects"] as { data: CvProject[] }).data;
               </h2>
               <div className={`${compact ? "space-y-2.5" : "space-y-5"}`}>
                 {profile.experience.map((exp) => (
-                  <div key={exp.company} className={`border-b border-[#e2e3e1] last:border-b-0 ${compact ? "pb-2" : "pb-4"}`}>
+                  <div key={exp.company} className={`border-b border-[#e2e3e1] last:border-b-0 print:break-inside-avoid ${compact ? "pb-2" : "pb-4"}`}>
                     <div className="flex flex-wrap items-baseline justify-between gap-1">
                       <div className="flex items-baseline gap-2">
                         <h3 className={`font-bold text-[#16181d] ${compact ? "text-sm" : "text-sm sm:text-base"}`}>{exp.company}</h3>
@@ -241,7 +251,7 @@ const projects = (API_DATA["/projects"] as { data: CvProject[] }).data;
               </h2>
               <div className={`${compact ? "space-y-2" : "space-y-4"}`}>
                 {projects.map((proj) => (
-                  <div key={proj.name} className={`border-b border-[#e2e3e1] last:border-b-0 ${compact ? "pb-1.5" : "pb-3"}`}>
+                  <div key={proj.name} className={`border-b border-[#e2e3e1] last:border-b-0 print:break-inside-avoid ${compact ? "pb-1.5" : "pb-3"}`}>
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <div className="flex items-baseline gap-2">
                         <a
