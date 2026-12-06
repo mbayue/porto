@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "temp-next-app",
+      "name": "bayue-portfolio",
       "dependencies": {
         "lucide-react": "^0.475.0",
         "next": "16.2.7",

@@ -14,6 +14,7 @@ import {
   Code2
 } from "lucide-react";
 import { API_DATA, ROUTES } from "@/data/apiData";
+import { siteUrl } from "@/lib/site";
 
 type JsonValue =
   | string
@@ -150,6 +151,7 @@ export default function ApiConsolePage() {
   const [msgBody, setMsgBody] = useState("");
   const [msgResponse, setMsgResponse] = useState<MessageDraft | null>(null);
   const [liveGithub, setLiveGithub] = useState<Record<string, unknown> | null>(null);
+  const [liveProjects, setLiveProjects] = useState<Record<string, unknown> | null>(null);
 
   // Fetch live GitHub data on mount
   useEffect(() => {
@@ -157,6 +159,16 @@ export default function ApiConsolePage() {
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data) setLiveGithub(data);
+      })
+      .catch(() => {});
+  }, []);
+
+  // Fetch live project stars on mount (fallback: static API_DATA snapshot)
+  useEffect(() => {
+    fetch("/api/projects")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data) setLiveProjects(data);
       })
       .catch(() => {});
   }, []);
@@ -212,10 +224,14 @@ export default function ApiConsolePage() {
 
   // Canonical API URL: /api has no trailing slash (Next 308s /api/ -> /api)
   const apiUrl =
-    `https://bayue.my.id/api${currentPath === "/" ? "" : currentPath}`;
+    `${siteUrl}/api${currentPath === "/" ? "" : currentPath}`;
 
   const responseData = (
-    currentPath === "/github" && liveGithub ? liveGithub : API_DATA[currentPath]
+    currentPath === "/github" && liveGithub
+      ? liveGithub
+      : currentPath === "/projects" && liveProjects
+        ? liveProjects
+        : API_DATA[currentPath]
   ) as JsonValue ?? {
     error: "not_found",
     message: `No endpoint at ${currentPath}.`,
@@ -570,9 +586,16 @@ export default function ApiConsolePage() {
                                 <span>{p.name}</span>
                                 <ExternalLink className="w-3 h-3 text-[#666666]" aria-hidden="true" />
                               </a>
-                              <span className="text-[11px] uppercase text-[#999999] border border-[#222222] px-1.5 py-0.5">
-                                {p.category}
-                              </span>
+                              <div className="flex items-center gap-2 shrink-0">
+                                {typeof p.stars === "number" && p.stars > 0 && (
+                                  <span className="text-[11px] text-[#a8a8a8] font-mono">
+                                    ★ {p.stars}
+                                  </span>
+                                )}
+                                <span className="text-[11px] uppercase text-[#999999] border border-[#222222] px-1.5 py-0.5">
+                                  {p.category}
+                                </span>
+                              </div>
                             </div>
                             <p className="mt-1.5 text-xs text-[#aaaaaa] leading-relaxed">
                               {p.description}

@@ -8,7 +8,7 @@ export default function NotFound() {
     >
       <div className="w-full max-w-lg border border-[#222222] bg-[#080808]">
         <div className="flex items-center justify-between border-b border-[#222222] px-4 py-2 text-[11px] text-[#888888]">
-          <span className="uppercase tracking-wider">GET /not-found</span>
+          <span className="uppercase tracking-wider">Route not found</span>
           <span className="text-[#ff5f56]">404 Not Found</span>
         </div>
         <div className="p-6 space-y-4">
@@ -26,12 +26,13 @@ export default function NotFound() {
             >
               Back to console
             </Link>
-            <Link
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- /api is a route handler, not a page */}
+            <a
               href="/api"
               className="px-4 py-2 border border-[#333333] text-xs hover:border-white"
             >
               GET /api
-            </Link>
+            </a>
             <Link
               href="/cv"
               className="px-4 py-2 border border-[#333333] text-xs hover:border-white"

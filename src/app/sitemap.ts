@@ -1,10 +1,9 @@
 import type { MetadataRoute } from "next";
+import { siteUrl } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = "https://bayue.my.id";
-  const lastModified = new Date();
   return [
-    { url: `${base}/`, lastModified, changeFrequency: "monthly", priority: 1 },
-    { url: `${base}/cv`, lastModified, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${siteUrl}/`, changeFrequency: "monthly", priority: 1 },
+    { url: `${siteUrl}/cv`, changeFrequency: "monthly", priority: 0.6 },
   ];
 }

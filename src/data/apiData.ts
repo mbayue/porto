@@ -13,7 +13,7 @@ export const ROUTES: ApiRoute[] = [
   { path: "/experience", method: "GET", desc: "roles and production history" },
   { path: "/github", method: "GET", desc: "repository metrics and commits" },
   { path: "/contact", method: "GET", desc: "communication channels" },
-  { path: "/messages", method: "POST", desc: "send a message payload" },
+  { path: "/messages", method: "POST", desc: "open an email draft" },
 ];
 
 export const API_DATA: Record<string, unknown> = {
