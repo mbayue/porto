@@ -152,6 +152,7 @@ export default function ApiConsolePage() {
   const [msgResponse, setMsgResponse] = useState<MessageDraft | null>(null);
   const [liveGithub, setLiveGithub] = useState<Record<string, unknown> | null>(null);
   const [liveProjects, setLiveProjects] = useState<Record<string, unknown> | null>(null);
+  const [apiOrigin, setApiOrigin] = useState(siteUrl);
 
   // Fetch live GitHub data on mount
   useEffect(() => {
@@ -171,6 +172,12 @@ export default function ApiConsolePage() {
         if (data) setLiveProjects(data);
       })
       .catch(() => {});
+  }, []);
+
+  // Use the runtime origin so previews and custom hosts show the right API URL.
+  useEffect(() => {
+    const syncOrigin = () => setApiOrigin(window.location.origin);
+    syncOrigin();
   }, []);
 
   // Sync with window.location.hash and ?view= after mount (avoids hydration mismatch).
@@ -224,7 +231,7 @@ export default function ApiConsolePage() {
 
   // Canonical API URL: /api has no trailing slash (Next 308s /api/ -> /api)
   const apiUrl =
-    `${siteUrl}/api${currentPath === "/" ? "" : currentPath}`;
+    `${apiOrigin}/api${currentPath === "/" ? "" : currentPath}`;
 
   const responseData = (
     currentPath === "/github" && liveGithub
@@ -587,7 +594,7 @@ export default function ApiConsolePage() {
                                 <ExternalLink className="w-3 h-3 text-[#666666]" aria-hidden="true" />
                               </a>
                               <div className="flex items-center gap-2 shrink-0">
-                                {typeof p.stars === "number" && p.stars > 0 && (
+                                {typeof p.stars === "number" && (
                                   <span className="text-[11px] text-[#a8a8a8] font-mono">
                                     ★ {p.stars}
                                   </span>

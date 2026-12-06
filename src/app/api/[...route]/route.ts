@@ -37,7 +37,15 @@ export async function GET(
       .map((project: { url?: string }) => repoOf(project))
       .filter((name: string | null): name is string => name !== null);
     const stars = await getRepoStars(names);
-    const liveStars = names.length > 0 && names.every((name) => stars[name] !== undefined);
+    const resolved = names.filter((name) => stars[name] !== undefined).length;
+    const status =
+      resolved === 0 ? "cached" : resolved === names.length ? "live" : "partial";
+    const source =
+      resolved === 0
+        ? "snapshot_fallback"
+        : resolved === names.length
+          ? "api.github.com"
+          : "api.github.com (partial)";
     const data = base.data.map((project: { url?: string; stars?: number }) => {
       const name = repoOf(project);
       return name !== null && stars[name] !== undefined
@@ -49,8 +57,10 @@ export async function GET(
         ...base,
         data,
         _meta: {
-          source: liveStars ? "api.github.com" : "snapshot_fallback",
-          status: liveStars ? "live" : "cached",
+          source,
+          status,
+          resolved_stars: resolved,
+          total_repos: names.length,
         },
       },
       {

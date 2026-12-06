@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
+  title: "Bayu Erich — Curriculum Vitae",
   alternates: {
     canonical: "/cv",
   },
