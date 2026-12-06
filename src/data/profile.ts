@@ -67,13 +67,13 @@ export const profile = {
     },
   ],
   featuredProjects: [
+    "macro",
     "gitSdm",
     "pia-scrap",
+    "waka-pi",
     "sketchbook_",
-    "keking",
     "novelpia-reader",
     "pixeldrain-bypasser",
-    "porto",
   ],
   metrics: [
     { value: "3+ yrs", label: "production backend" },
@@ -81,12 +81,12 @@ export const profile = {
     { value: "TypeScript", label: "daily drivers" },
   ],
   impacts: {
+    macro: "Traffic descriptions become measured capacity reports in a sandboxed runner.",
     gitSdm: "Map any repo structure in seconds instead of folder-hunting.",
     "pia-scrap": "Web content to clean EPUB reading list in one command.",
+    "waka-pi": "WakaTime tracking for Pi and Oh-My-Pi agent sessions.",
     "sketchbook_": "One-page art timelapse gallery, live in production.",
-    keking: "Discord music plus community utilities with zero restarts.",
     "novelpia-reader": "Offline Novelpia library with background downloads.",
     "pixeldrain-bypasser": "Resumable batch downloads with skip-if-done.",
-    porto: "This site: terminal, filters, GitHub proof, light and dark.",
   },
 };

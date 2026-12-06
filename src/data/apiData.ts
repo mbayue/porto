@@ -110,18 +110,18 @@ export const API_DATA: Record<string, unknown> = {
         url: "https://github.com/mbayue/pia-scrap"
       },
       {
+        name: "waka-pi",
+        category: "tool",
+        description: "WakaTime plugin for the Pi and Oh-My-Pi coding agents, reporting coding activity automatically.",
+        tags: ["TypeScript", "WakaTime", "Pi"],
+        url: "https://github.com/mbayue/waka-pi"
+      },
+      {
         name: "sketchbook_",
         category: "web app",
         description: "Single-page art gallery showcasing sketches and finished illustrations.",
         tags: ["React", "Vite", "Tailwind CSS"],
         url: "https://sketch.my.id"
-      },
-      {
-        name: "keking",
-        category: "automation",
-        description: "Discord audio bot with music queue controls and server utilities.",
-        tags: ["Node.js", "Discord.js"],
-        url: "https://github.com/mbayue/keking"
       },
       {
         name: "novelpia-reader",

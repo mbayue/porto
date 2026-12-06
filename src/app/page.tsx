@@ -141,16 +141,8 @@ function JsonTree({ k, val, depth = 0 }: JsonNodeProps) {
 }
 
 export default function ApiConsolePage() {
-  const [currentPath, setCurrentPath] = useState<string>(() => {
-    if (typeof window === "undefined") return "/";
-    const hash = window.location.hash.replace(/^#/, "");
-    return hash && API_DATA[hash] ? hash : "/";
-  });
-  const [viewMode, setViewMode] = useState<"json" | "rendered">(() => {
-    if (typeof window === "undefined") return "json";
-    const v = new URLSearchParams(window.location.search).get("view");
-    return v === "cards" || v === "rendered" ? "rendered" : "json";
-  });
+  const [currentPath, setCurrentPath] = useState<string>("/");
+  const [viewMode, setViewMode] = useState<"json" | "rendered">("json");
   const [copiedCurl, setCopiedCurl] = useState(false);
   const [copiedJson, setCopiedJson] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -169,7 +161,7 @@ export default function ApiConsolePage() {
       .catch(() => {});
   }, []);
 
-  // Sync with window.location.hash if present
+  // Sync with window.location.hash and ?view= after mount (avoids hydration mismatch).
   useEffect(() => {
     const handleHash = () => {
       const hash = window.location.hash.replace(/^#/, "");
@@ -177,12 +169,17 @@ export default function ApiConsolePage() {
         setCurrentPath(hash);
       }
     };
+    const syncViewMode = () => {
+      const v = new URLSearchParams(window.location.search).get("view");
+      if (v === "cards" || v === "rendered") {
+        setViewMode("rendered");
+      }
+    };
     handleHash();
+    syncViewMode();
     window.addEventListener("hashchange", handleHash);
     return () => window.removeEventListener("hashchange", handleHash);
   }, []);
-
-  // Deep-link viewMode is read in the lazy initializer above.
 
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -797,7 +794,7 @@ export default function ApiConsolePage() {
                 <span>POST /messages</span>
               </div>
               <p className="mt-2 text-xs text-[#888888] leading-relaxed">
-                Interactive write endpoint. Dispatches a structured inquiry payload directly to my email address.
+                Interactive contact endpoint. Opens a prefilled email draft in your mail client.
               </p>
             </a>
           </div>
@@ -810,13 +807,13 @@ export default function ApiConsolePage() {
               <span translate="no">curl -s https://bayue.my.id/api/projects | jq &apos;.data[].name&apos;</span>
             </div>
             <div className="mt-2 text-[#888888] space-y-0.5">
+              <div>&quot;macro&quot;</div>
               <div>&quot;gitSdm&quot;</div>
               <div>&quot;pia-scrap&quot;</div>
+              <div>&quot;waka-pi&quot;</div>
               <div>&quot;sketchbook_&quot;</div>
-              <div>&quot;keking&quot;</div>
               <div>&quot;novelpia-reader&quot;</div>
               <div>&quot;pixeldrain-bypasser&quot;</div>
-              <div>&quot;porto&quot;</div>
             </div>
           </div>
 
