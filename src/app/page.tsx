@@ -110,7 +110,7 @@ function JsonTree({ k, val, depth = 0 }: JsonNodeProps) {
           </>
         )}
         <span className="text-[#999999] font-semibold">{openBracket}</span>
-        <span className="text-[#8a8a8a] text-[11.5px] group-hover:text-white transition-colors">
+        <span className="text-[#a0a0a0] text-xs group-hover:text-white transition-colors">
           {count} {isArr ? (count === 1 ? "item" : "items") : (count === 1 ? "key" : "keys")}
         </span>
         {collapsed && <span className="text-[#8a8a8a]">... {closeBracket}</span>}
@@ -254,8 +254,8 @@ export default function ApiConsolePage() {
             <Link href="/" className="font-semibold text-sm tracking-tight text-white flex items-center gap-1.5 py-2">
               <span translate="no">bayue.my.id</span>
             </Link>
-            <span className="text-[11px] text-[#999999] border border-[#222222] px-2 py-0.5">
-              v2.1.0
+            <span className="text-xs text-[#b0b0b0] border border-[#222222] px-2 py-0.5">
+              v2.2.0
             </span>
           </div>
 
@@ -280,11 +280,11 @@ export default function ApiConsolePage() {
       <main id="main-content" className="max-w-[1280px] mx-auto px-4 sm:px-8">
         {/* Masthead */}
         <section className="py-12 sm:py-16 border-b border-[#181818]">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#888888] mb-5">
-            <span className="text-white border border-[#333333] px-1.5 py-0.5">GET</span>
+          <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#b0b0b0] mb-5">
+            <span className="text-white border border-[#444444] px-1.5 py-0.5">GET</span>
             <span>/</span>
             <span>service: bayu-erich</span>
-            <span className="text-[#444444]">•</span>
+            <span className="text-[#666666]">•</span>
             <span>application/json</span>
           </div>
 
@@ -292,8 +292,8 @@ export default function ApiConsolePage() {
             Building reliable APIs and <span className="text-white underline underline-offset-4">backend systems.</span>
           </h1>
 
-          <p className="mt-5 text-[#888888] text-sm sm:text-base max-w-2xl leading-relaxed">
-            I’m <b className="text-white font-medium">Bayu Erich</b>, a backend engineer based in Tuban, Indonesia. I build APIs, optimize database queries, and deploy production services on Linux. This portfolio runs as a queryable API console.
+          <p className="mt-5 text-[#b8b8b8] text-[15px] sm:text-base max-w-2xl leading-relaxed">
+            I’m <b className="text-white font-medium">Bayu Erich</b>, a backend engineer based in Jakarta, Indonesia. I build APIs, optimize database queries, and deploy production services on Linux. This portfolio runs as a queryable API console.
           </p>
 
           <div className="mt-7 flex flex-wrap gap-2.5">
@@ -304,7 +304,7 @@ export default function ApiConsolePage() {
                   .getElementById("console")
                   ?.scrollIntoView({ behavior: "smooth", block: "start" });
               }}
-              className="px-4 py-2 bg-white text-black font-medium text-xs hover:bg-[#e0e0e0] transition-colors inline-flex items-center gap-2"
+              className="px-4 py-2 bg-white text-black font-medium text-[13px] hover:bg-[#e0e0e0] transition-colors inline-flex items-center gap-2"
             >
               <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Explore Endpoints</span>
@@ -313,7 +313,7 @@ export default function ApiConsolePage() {
             <button
               type="button"
               onClick={() => copyToClipboard(`curl ${apiUrl}`, true)}
-              className="px-4 py-2 border border-[#222222] text-[#ededed] font-medium text-xs hover:border-white transition-colors inline-flex items-center gap-2"
+              className="px-4 py-2 border border-[#222222] text-[#ededed] font-medium text-[13px] hover:border-white transition-colors inline-flex items-center gap-2"
             >
               {copiedCurl ? <Check className="w-3.5 h-3.5 text-[#03b000]" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
               <span aria-live="polite">{copiedCurl ? "Copied curl" : "Copy curl"}</span>
@@ -321,14 +321,14 @@ export default function ApiConsolePage() {
 
             <a
               href="mailto:bayu.erich@gmail.com"
-              className="px-4 py-2 border border-[#222222] text-[#888888] hover:text-white hover:border-white transition-colors text-xs inline-flex items-center gap-1.5"
+              className="px-4 py-2 border border-[#222222] text-[#b8b8b8] hover:text-white hover:border-white transition-colors text-[13px] inline-flex items-center gap-1.5"
             >
               <Mail className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Let’s talk</span>
             </a>
           </div>
 
-          <div className="mt-6 text-xs text-[#8a8a8a] border-l-2 border-[#222222] pl-3 max-w-xl">
+          <div className="mt-6 text-[13px] text-[#a8a8a8] border-l-2 border-[#2a2a2a] pl-3 max-w-xl">
             Select an endpoint on the left to inspect raw payloads and schema structures.
           </div>
         </section>
@@ -338,7 +338,7 @@ export default function ApiConsolePage() {
           <div className="border border-[#222222] bg-[#0a0a0a] grid grid-cols-1 md:grid-cols-[270px_minmax(0,1fr)] lg:grid-cols-[300px_minmax(0,1fr)]">
             {/* Sidebar Routes */}
             <div className="border-b md:border-b-0 md:border-r border-[#222222] bg-[#080808] flex flex-col">
-              <div className="p-3 border-b border-[#222222] text-[11px] tracking-wider uppercase text-[#8a8a8a] flex justify-between items-center">
+              <div className="p-3 border-b border-[#222222] text-xs tracking-wider uppercase text-[#a0a0a0] flex justify-between items-center">
                 <span>Endpoints</span>
                 <span>{ROUTES.length} routes</span>
               </div>
@@ -359,19 +359,19 @@ export default function ApiConsolePage() {
                         }`}
                       >
                         <span
-                          className={`text-[10px] font-semibold px-1.5 py-0.5 border shrink-0 ${
+                          className={`text-[11px] font-semibold px-1.5 py-0.5 border shrink-0 ${
                             route.method === "POST"
                               ? "border-white text-white"
-                              : "border-[#333333] text-[#888888]"
+                              : "border-[#3a3a3a] text-[#a0a0a0]"
                           }`}
                         >
                           {route.method}
                         </span>
                         <div className="min-w-0 flex-1">
-                          <div className="text-xs font-semibold text-white truncate">
+                          <div className="text-[13px] font-semibold text-white truncate">
                             {route.path}
                           </div>
-                          <div className="text-[11px] text-[#8a8a8a] truncate mt-0.5">
+                          <div className="text-xs text-[#a0a0a0] truncate mt-0.5">
                             {route.desc}
                           </div>
                         </div>
@@ -388,7 +388,7 @@ export default function ApiConsolePage() {
               <div className="p-3 bg-[#101010] border-b border-[#222222] flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2 min-w-0">
                   <span
-                    className={`text-[11px] font-semibold px-2 py-0.5 border shrink-0 ${
+                    className={`text-xs font-semibold px-2 py-0.5 border shrink-0 ${
                       currentRouteData.method === "POST"
                         ? "border-white text-white"
                         : "border-[#333333] text-white"
@@ -396,18 +396,18 @@ export default function ApiConsolePage() {
                   >
                     {currentRouteData.method}
                   </span>
-                  <span className="text-xs text-white truncate" translate="no">
+                  <span className="text-[13px] text-white truncate" translate="no">
                     {apiUrl}
                   </span>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <div className="flex items-center border border-[#222222] p-0.5 text-xs">
+                  <div className="flex items-center border border-[#222222] p-0.5 text-[13px]">
                     <button
                       type="button"
                       onClick={() => setViewMode("json")}
                       className={`px-3 py-1.5 min-h-[32px] sm:min-h-[30px] transition-colors flex items-center justify-center ${
-                        viewMode === "json" ? "bg-white text-black font-semibold" : "text-[#8a8a8a] hover:text-white"
+                        viewMode === "json" ? "bg-white text-black font-semibold" : "text-[#a0a0a0] hover:text-white"
                       }`}
                     >
                       JSON
@@ -416,7 +416,7 @@ export default function ApiConsolePage() {
                       type="button"
                       onClick={() => setViewMode("rendered")}
                       className={`px-3 py-1.5 min-h-[32px] sm:min-h-[30px] transition-colors flex items-center justify-center ${
-                        viewMode === "rendered" ? "bg-white text-black font-semibold" : "text-[#8a8a8a] hover:text-white"
+                        viewMode === "rendered" ? "bg-white text-black font-semibold" : "text-[#a0a0a0] hover:text-white"
                       }`}
                     >
                       Cards
@@ -426,7 +426,7 @@ export default function ApiConsolePage() {
                   <button
                     type="button"
                     onClick={() => copyToClipboard(`curl -s ${apiUrl}`, true)}
-                    className="border border-[#222222] px-3 py-1.5 min-h-[32px] sm:min-h-[30px] text-xs text-[#8a8a8a] hover:text-white hover:border-white transition-colors inline-flex items-center gap-1.5"
+                    className="border border-[#222222] px-3 py-1.5 min-h-[32px] sm:min-h-[30px] text-[13px] text-[#a0a0a0] hover:text-white hover:border-white transition-colors inline-flex items-center gap-1.5"
                   >
                     {copiedCurl ? <Check className="w-3.5 h-3.5 text-[#03b000]" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
                     <span aria-live="polite">{copiedCurl ? "Copied curl" : "Copy curl"}</span>
@@ -435,7 +435,7 @@ export default function ApiConsolePage() {
                   <button
                     type="button"
                     onClick={() => copyToClipboard(JSON.stringify(responseData, null, 2), false)}
-                    className="border border-[#222222] px-3 py-1.5 min-h-[32px] sm:min-h-[30px] text-xs text-[#8a8a8a] hover:text-white hover:border-white transition-colors inline-flex items-center gap-1.5"
+                    className="border border-[#222222] px-3 py-1.5 min-h-[32px] sm:min-h-[30px] text-[13px] text-[#a0a0a0] hover:text-white hover:border-white transition-colors inline-flex items-center gap-1.5"
                   >
                     {copiedJson ? <Check className="w-3.5 h-3.5 text-[#03b000]" aria-hidden="true" /> : <Code2 className="w-3.5 h-3.5" aria-hidden="true" />}
                     <span aria-live="polite">{copiedJson ? "Copied JSON" : "Copy JSON"}</span>
@@ -444,19 +444,19 @@ export default function ApiConsolePage() {
               </div>
 
               {/* Status Line */}
-              <div className="px-4 py-2 border-b border-[#181818] bg-[#0c0c0c] text-xs text-[#8a8a8a] flex flex-wrap items-center justify-between gap-2">
+              <div className="px-4 py-2 border-b border-[#181818] bg-[#0c0c0c] text-[13px] text-[#a0a0a0] flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className="text-[#03b000] font-semibold">200 OK</span>
-                  <span className="text-[#333333]">/</span>
+                  <span className="text-[#444444]">/</span>
                   <span>application/json</span>
                   {currentPath === "/github" && (
-                    <span className="inline-flex items-center gap-1 text-[10px] text-[#03b000] border border-[#03b000]/40 px-1.5 py-0.5 ml-1">
+                    <span className="inline-flex items-center gap-1 text-[11px] text-[#03b000] border border-[#03b000]/40 px-1.5 py-0.5 ml-1">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#03b000] animate-pulse motion-reduce:animate-none" aria-hidden="true" />
                       <span>{(liveGithub as { _meta?: { status?: string } } | null)?._meta?.status === "live" ? "LIVE SYNC" : "GITHUB"}</span>
                     </span>
                   )}
                 </div>
-                <div className="text-[11px] text-[#8a8a8a]">
+                <div className="text-xs text-[#a0a0a0]">
                   route: {currentPath}
                 </div>
               </div>
@@ -466,10 +466,10 @@ export default function ApiConsolePage() {
                 {currentPath === "/messages" ? (
                   <div className="space-y-4">
                     <div className="p-4 border border-[#222222] bg-[#0c0c0c]">
-                      <div className="text-xs text-[#888888] mb-1 font-semibold uppercase tracking-wider">
+                      <div className="text-xs text-[#a0a0a0] mb-1 font-semibold uppercase tracking-wider">
                         POST /messages
                       </div>
-                      <p className="text-xs text-[#555555] mb-4">
+                      <p className="text-[13px] text-[#8f8f8f] mb-4">
                         Compose a message. Submitting opens your email client with the subject and body prefilled; nothing is sent until you send it there.
                       </p>
                       <form
@@ -492,7 +492,7 @@ export default function ApiConsolePage() {
                         className="space-y-3"
                       >
                         <div>
-                          <label htmlFor="msg-email" className="block text-[11px] text-[#888888] mb-1 font-mono">
+                          <label htmlFor="msg-email" className="block text-xs text-[#a8a8a8] mb-1 font-mono">
                             {`"sender_email"`}: string
                           </label>
                           <input
@@ -506,11 +506,11 @@ export default function ApiConsolePage() {
                             placeholder="your.email@company.com…"
                             required
                             aria-required="true"
-                            className="w-full bg-black border border-[#222222] px-3 py-1.5 text-xs text-white font-mono focus:border-white"
+                            className="w-full bg-black border border-[#222222] px-3 py-1.5 text-[13px] text-white font-mono focus:border-white"
                           />
                         </div>
                         <div>
-                          <label htmlFor="msg-body" className="block text-[11px] text-[#888888] mb-1 font-mono">
+                          <label htmlFor="msg-body" className="block text-xs text-[#a8a8a8] mb-1 font-mono">
                             {`"body"`}: string
                           </label>
                           <textarea
@@ -522,12 +522,12 @@ export default function ApiConsolePage() {
                             required
                             aria-required="true"
                             rows={3}
-                            className="w-full bg-black border border-[#222222] px-3 py-1.5 text-xs text-white font-mono focus:border-white resize-none"
+                            className="w-full bg-black border border-[#222222] px-3 py-1.5 text-[13px] text-white font-mono focus:border-white resize-none"
                           />
                         </div>
                         <button
                           type="submit"
-                          className="px-4 py-2 bg-white text-black text-xs font-semibold hover:bg-[#e0e0e0] transition-colors inline-flex items-center gap-2"
+                          className="px-4 py-2 bg-white text-black text-[13px] font-semibold hover:bg-[#e0e0e0] transition-colors inline-flex items-center gap-2"
                         >
                           <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Open email draft</span>
@@ -537,10 +537,10 @@ export default function ApiConsolePage() {
 
                     {msgResponse && (
                       <div role="status" aria-live="polite" className="p-3 border border-[#03b000]/40 bg-[#061405]">
-                        <div className="text-[11px] text-[#03b000] font-semibold mb-1">
+                        <div className="text-xs text-[#03b000] font-semibold mb-1">
                           Draft opened in your mail client
                         </div>
-                        <pre className="text-xs text-[#b8f5b4] whitespace-pre-wrap break-words">
+                        <pre className="text-[13px] text-[#b8f5b4] whitespace-pre-wrap break-words">
                           {JSON.stringify(msgResponse, null, 2)}
                         </pre>
                       </div>
@@ -555,7 +555,7 @@ export default function ApiConsolePage() {
                   <div className="space-y-4">
                     {currentPath === "/projects" ? (
                       <div className="space-y-3">
-                        <div className="text-xs text-[#888888] pb-2 border-b border-[#222222]">
+                        <div className="text-[13px] text-[#a8a8a8] pb-2 border-b border-[#222222]">
                           7 shipped engineering projects
                         </div>
                         {(responseData as { data?: ProjectRow[] }).data?.map((p) => (
@@ -570,7 +570,7 @@ export default function ApiConsolePage() {
                                 <span>{p.name}</span>
                                 <ExternalLink className="w-3 h-3 text-[#666666]" aria-hidden="true" />
                               </a>
-                              <span className="text-[10px] uppercase text-[#666666] border border-[#222222] px-1.5 py-0.5">
+                              <span className="text-[11px] uppercase text-[#999999] border border-[#222222] px-1.5 py-0.5">
                                 {p.category}
                               </span>
                             </div>
@@ -579,7 +579,7 @@ export default function ApiConsolePage() {
                             </p>
                             <div className="mt-2.5 flex flex-wrap gap-1">
                               {p.tags?.map((t: string) => (
-                                <span key={t} className="text-[10px] text-[#888888] bg-[#141414] border border-[#222222] px-1.5 py-0.5">
+                                <span key={t} className="text-[11px] text-[#a8a8a8] bg-[#141414] border border-[#222222] px-1.5 py-0.5">
                                   {t}
                                 </span>
                               ))}
@@ -593,10 +593,10 @@ export default function ApiConsolePage() {
                           <div key={exp.company} className="p-4 border border-[#222222] bg-[#0f0f0f]">
                             <div className="flex justify-between items-baseline">
                               <h2 className="text-sm font-semibold text-white">{exp.company}</h2>
-                              <span className="text-xs text-[#888888]">{exp.period}</span>
+                              <span className="text-[13px] text-[#a8a8a8]">{exp.period}</span>
                             </div>
-                            <div className="text-xs text-[#aaaaaa] mt-0.5">{exp.role} • {exp.location}</div>
-                            <ul className="mt-3 space-y-1.5 text-xs text-[#888888]">
+                            <div className="text-[13px] text-[#aaaaaa] mt-0.5">{exp.role} • {exp.location}</div>
+                            <ul className="mt-3 space-y-1.5 text-[13px] text-[#a8a8a8]">
                               {exp.highlights?.map((h: string, idx: number) => (
                                 <li key={idx} className="relative pl-3 before:content-['•'] before:absolute before:left-0 before:text-white">
                                   {h}
@@ -610,25 +610,25 @@ export default function ApiConsolePage() {
                       <div className="space-y-4">
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                           <div className="p-3 border border-[#222222] bg-[#0f0f0f]">
-                            <div className="text-[10px] uppercase text-[#666666]">Public Repos</div>
+                            <div className="text-[11px] uppercase text-[#999999]">Public Repos</div>
                             <div className="text-xl font-semibold text-white mt-0.5 tabular-nums">
                               {gh.public_repositories ?? "—"}
                             </div>
                           </div>
                           <div className="p-3 border border-[#222222] bg-[#0f0f0f]">
-                            <div className="text-[10px] uppercase text-[#666666]">Followers</div>
+                            <div className="text-[11px] uppercase text-[#999999]">Followers</div>
                             <div className="text-xl font-semibold text-white mt-0.5 tabular-nums">
                               {gh.followers ?? "—"}
                             </div>
                           </div>
                           <div className="p-3 border border-[#222222] bg-[#0f0f0f]">
-                            <div className="text-[10px] uppercase text-[#666666]">Following</div>
+                            <div className="text-[11px] uppercase text-[#999999]">Following</div>
                             <div className="text-xl font-semibold text-white mt-0.5 tabular-nums">
                               {gh.following ?? "—"}
                             </div>
                           </div>
                           <div className="p-3 border border-[#222222] bg-[#0f0f0f]">
-                            <div className="text-[10px] uppercase text-[#666666]">Public Gists</div>
+                            <div className="text-[11px] uppercase text-[#999999]">Public Gists</div>
                             <div className="text-xl font-semibold text-white mt-0.5 tabular-nums">
                               {gh.public_gists ?? "—"}
                             </div>
@@ -637,17 +637,17 @@ export default function ApiConsolePage() {
 
                         {(gh.recent_activity?.length ?? 0) > 0 && (
                           <div className="p-4 border border-[#222222] bg-[#0f0f0f] space-y-3">
-                            <div className="text-xs text-[#888888] font-semibold uppercase tracking-wider">
+                            <div className="text-[13px] text-[#a8a8a8] font-semibold uppercase tracking-wider">
                               Recent Commit & Activity Stream
                             </div>
                             <div className="divide-y divide-[#1b1b1b]">
                               {gh.recent_activity?.map((act, idx) => (
                                 <div key={idx} className="py-2 flex justify-between items-baseline gap-2">
                                   <div className="min-w-0">
-                                    <span className="text-xs text-white font-mono">{act.repo}</span>
-                                    <p className="text-xs text-[#888888] truncate">{act.message}</p>
+                                    <span className="text-[13px] text-white font-mono">{act.repo}</span>
+                                    <p className="text-[13px] text-[#a8a8a8] truncate">{act.message}</p>
                                   </div>
-                                  <span className="text-[11px] text-[#555555] flex-shrink-0">{act.date}</span>
+                                  <span className="text-xs text-[#a0a0a0] flex-shrink-0">{act.date}</span>
                                 </div>
                               ))}
                             </div>
@@ -745,9 +745,9 @@ export default function ApiConsolePage() {
               </div>
 
               {/* Console Foot Note */}
-              <div className="p-3 border-t border-[#222222] bg-[#0c0c0c] text-[11px] text-[#8a8a8a] flex flex-wrap items-center justify-between gap-2">
+              <div className="p-3 border-t border-[#222222] bg-[#0c0c0c] text-xs text-[#a0a0a0] flex flex-wrap items-center justify-between gap-2">
                 <span>Tip: Click any brace or key to collapse a node</span>
-                <span className="text-[#888888]" translate="no">curl {apiUrl}</span>
+                <span className="text-[#a0a0a0]" translate="no">curl {apiUrl}</span>
               </div>
             </div>
           </div>
@@ -765,7 +765,7 @@ export default function ApiConsolePage() {
                 <Layers className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>GET /architecture</span>
               </div>
-              <p className="mt-2 text-xs text-[#888888] leading-relaxed">
+              <p className="mt-2 text-[13px] text-[#a8a8a8] leading-relaxed">
                 Layered request lifecycle: reverse proxy, application runtime, databases, and background queue workers.
               </p>
             </a>
@@ -779,7 +779,7 @@ export default function ApiConsolePage() {
                 <Code2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>GET /projects</span>
               </div>
-              <p className="mt-2 text-xs text-[#888888] leading-relaxed">
+              <p className="mt-2 text-[13px] text-[#a8a8a8] leading-relaxed">
                 Seven shipped tools and web applications with source repositories, stars, and technology stacks.
               </p>
             </a>
@@ -793,20 +793,20 @@ export default function ApiConsolePage() {
                 <Mail className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>POST /messages</span>
               </div>
-              <p className="mt-2 text-xs text-[#888888] leading-relaxed">
+              <p className="mt-2 text-[13px] text-[#a8a8a8] leading-relaxed">
                 Interactive contact endpoint. Opens a prefilled email draft in your mail client.
               </p>
             </a>
           </div>
 
           {/* Terminal Curl Snippet */}
-          <div className="p-4 sm:p-5 border border-[#1c1c1c] bg-[#050505] overflow-x-auto text-xs leading-relaxed">
-            <div className="text-[#8a8a8a] select-none"># Query live from your own terminal</div>
+          <div className="p-4 sm:p-5 border border-[#1c1c1c] bg-[#050505] overflow-x-auto text-[13px] leading-6">
+            <div className="text-[#a0a0a0] select-none"># Query live from your own terminal</div>
             <div className="mt-1 text-white font-medium flex items-center gap-2">
               <span className="text-[#03b000] select-none">$</span>
               <span translate="no">curl -s https://bayue.my.id/api/projects | jq &apos;.data[].name&apos;</span>
             </div>
-            <div className="mt-2 text-[#888888] space-y-0.5">
+            <div className="mt-2 text-[#b8b8b8] space-y-1">
               <div>&quot;macro&quot;</div>
               <div>&quot;gitSdm&quot;</div>
               <div>&quot;pia-scrap&quot;</div>
@@ -818,7 +818,7 @@ export default function ApiConsolePage() {
           </div>
 
           {/* Social Channels */}
-          <div className="flex flex-wrap gap-x-6 gap-y-2 pt-2 text-xs text-[#888888]">
+          <div className="flex flex-wrap gap-x-6 gap-y-3 pt-2 text-sm text-[#c8c8c8]">
             <a
               href="https://github.com/mbayue"
               target="_blank"
@@ -845,7 +845,7 @@ export default function ApiConsolePage() {
         </section>
 
         {/* Footer */}
-        <footer className="py-8 border-t border-[#181818] flex flex-wrap items-center justify-between gap-4 text-xs text-[#8a8a8a]">
+        <footer className="py-8 border-t border-[#181818] flex flex-wrap items-center justify-between gap-4 text-sm text-[#a8a8a8]">
           <p>© {new Intl.DateTimeFormat(undefined, { year: "numeric" }).format(new Date())} Bayu Erich. Built in Indonesia.</p>
           <div className="flex items-center gap-6">
             <Link href="/cv" className="py-1 hover:text-white transition-colors underline underline-offset-2 inline-flex items-center min-h-[36px]">

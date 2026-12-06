@@ -32,13 +32,13 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "Bayu Erich — Backend Engineer | API Console",
-    description: "Backend engineer in Tuban, Indonesia. 9 API endpoints. 7 shipped projects. Live GitHub data. Query it with curl.",
+    description: "Backend engineer in Jakarta, Indonesia. 9 API endpoints. 7 shipped projects. Live GitHub data. Query it with curl.",
     url: "https://bayue.my.id",
     siteName: "bayue.my.id",
     type: "website",
     images: [
       {
-        url: "/og-image.webp",
+        url: "/og-image.png",
         width: 1200,
         height: 630,
         alt: "Bayu Erich — Backend Engineer API Console",
@@ -48,8 +48,8 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Bayu Erich — Backend Engineer | API Console",
-    description: "Backend engineer in Tuban, Indonesia. 9 API endpoints. 7 shipped projects. Live GitHub data. Query it with curl.",
-    images: ["/og-image.webp"],
+    description: "Backend engineer in Jakarta, Indonesia. 9 API endpoints. 7 shipped projects. Live GitHub data. Query it with curl.",
+    images: ["/og-image.png"],
   },
 };
 
@@ -62,13 +62,13 @@ const personJsonLd = {
   "@type": "Person",
   name: "Bayu Erich",
   url: "https://bayue.my.id",
-  image: "https://bayue.my.id/og-image.webp",
+  image: "https://bayue.my.id/og-image.png",
   jobTitle: "Backend Engineer",
   email: "mailto:bayu.erich@gmail.com",
   address: {
     "@type": "PostalAddress",
-    addressLocality: "Tuban",
-    addressRegion: "East Java",
+    addressLocality: "Jakarta",
+    addressRegion: "DKI Jakarta",
     addressCountry: "ID",
   },
   sameAs: [
@@ -93,6 +93,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${firaCode.variable} ${inter.variable} bg-black text-[#ededed] antialiased`}
     >
       <body className="min-h-full bg-black">

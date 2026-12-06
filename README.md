@@ -10,14 +10,15 @@ Every route returns JSON when requested through `/api` or inspectable through th
 
 | Endpoint | Description |
 | --- | --- |
-| `/api` | Root status, response time, and available routes |
+| `/api` | Root status and available routes |
 | `/api/about` | Background, education, and current focus |
 | `/api/architecture` | System design, data flow, and runtime stack |
 | `/api/projects` | Production apps and open-source tools with links and metrics |
 | `/api/experience` | Work history and engineering roles |
 | `/api/stack` | Languages, runtimes, frameworks, and tools |
 | `/api/github` | Public GitHub push events with commit messages |
-| `/api/contact` | Email, LinkedIn, GitHub, and PGP key |
+| `/api/contact` | Email, LinkedIn, GitHub, and CV links |
+| `POST /api/messages` | Message draft descriptor (the web UI opens a prefilled email) |
 
 Query directly:
 

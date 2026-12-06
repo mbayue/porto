@@ -19,12 +19,12 @@ export const ROUTES: ApiRoute[] = [
 export const API_DATA: Record<string, unknown> = {
   "/": {
     service: "bayue.my.id",
-    version: "v2.1.0",
+    version: "v2.2.0",
     status: "healthy",
     engineer: {
       name: "Bayu Erich",
       role: "Backend Engineer",
-      location: "Tuban, East Java, Indonesia",
+      location: "Jakarta, Indonesia",
       headline: "Building reliable APIs and backend systems.",
       intro: "I build APIs, write SQL, and deploy services on Linux.",
       available_for: [
@@ -50,7 +50,7 @@ export const API_DATA: Record<string, unknown> = {
       "Production service maintenance.",
       "Database tuning and API design."
     ],
-    bio: "Backend engineer based in Tuban, Indonesia. I maintain core production APIs, review pull requests, deploy Linux servers, and build developer utilities. Most of my work centers on TypeScript, Go, and PostgreSQL.",
+    bio: "Backend engineer based in Jakarta, Indonesia. I maintain core production APIs, review pull requests, deploy Linux servers, and build developer utilities. Most of my work centers on TypeScript, Go, and PostgreSQL.",
     focus: [
       "REST API design",
       "Query optimization",
@@ -203,38 +203,38 @@ export const API_DATA: Record<string, unknown> = {
   },
   "/github": {
     public_repositories: 46,
-    original_projects: 25,
-    repository_stars: 107,
+    original_projects: 30,
+    repository_stars: 22,
     followers: 36,
     languages: {
-      JavaScript: 50,
-      TypeScript: 27,
-      Python: 9,
-      Rust: 5,
-      PowerShell: 5,
-      Go: 5
+      JavaScript: 60,
+      TypeScript: 30,
+      Python: 5,
+      Rust: 2,
+      CSS: 1,
+      HTML: 0.7
     },
     note: "Public GitHub repositories count.",
     recent_activity: [
       {
-        repo: "mbayue/gitSdm",
-        date: "Sep 13",
-        message: "fix: simulation stability, queue abort handling, endpoint retries, and manifest parser"
+        repo: "mbayue/macro",
+        date: "Dec 5",
+        message: "fix(discover): reject executable URL schemes case-insensitively"
       },
       {
-        repo: "mbayue/gitSdm",
-        date: "Sep 14",
-        message: "fix(dev): remove syntax brace in dev-api middleware"
+        repo: "mbayue/macro",
+        date: "Dec 5",
+        message: "test(approve): apply mutation substitutions globally"
       },
       {
-        repo: "mbayue/gitSdm",
-        date: "Sep 14",
-        message: "update: server/dev-api.ts"
+        repo: "mbayue/macro",
+        date: "Dec 5",
+        message: "test(compare): strip display formatting globally"
       },
       {
-        repo: "mbayue/gitSdm",
-        date: "Sep 14",
-        message: "update: AGENTS.md"
+        repo: "mbayue/macro",
+        date: "Dec 5",
+        message: "chore(deps): bump nats.go and fiberprometheus"
       }
     ]
   },

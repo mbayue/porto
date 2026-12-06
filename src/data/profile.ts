@@ -2,12 +2,12 @@ export const profile = {
   name: "M Bayu Erich D",
   shortName: "Bayu Erich",
   role: "Backend Engineer",
-  location: "Tuban, East Java / Indonesia",
+  location: "Jakarta, Indonesia",
   email: "bayu.erich@gmail.com",
   linkedin: "https://www.linkedin.com/in/bayuerich/",
   github: "mbayue",
   tagline: "Backend engineer focused on APIs, database optimization, and server reliability.",
-  summary: "Backend engineer based in Tuban, Indonesia. I build REST APIs, tune database queries, deploy Linux servers, and write developer utilities in TypeScript, Go, and PostgreSQL. Previously led backend engineering at Orderfaz.",
+  summary: "Backend engineer based in Jakarta, Indonesia. I build REST APIs, tune database queries, deploy Linux servers, and write developer utilities in TypeScript, Go, and PostgreSQL. Previously led backend engineering at Orderfaz.",
   skills: {
     languages: ["JavaScript", "TypeScript", "Go", "Python"],
     backend: ["Node.js", "NestJS", "REST APIs"],
@@ -77,7 +77,7 @@ export const profile = {
   ],
   metrics: [
     { value: "3+ yrs", label: "production backend" },
-    { value: "20+ repos", label: "shipped and maintained" },
+    { value: "40+ repos", label: "shipped and maintained" },
     { value: "TypeScript", label: "daily drivers" },
   ],
   impacts: {
