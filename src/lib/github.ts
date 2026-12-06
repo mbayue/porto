@@ -1,13 +1,38 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { API_DATA } from "@/data/apiData";
 import { profile } from "@/data/profile";
 
+type GithubEvent = {
+  type?: string;
+  created_at?: string;
+  repo?: { name?: string };
+  payload?: {
+    commits?: Array<{ message?: string }>;
+    head?: string;
+    ref?: string;
+    size?: number;
+    distinct_size?: number;
+    ref_type?: string;
+    action?: string;
+    pull_request?: { title?: string };
+    issue?: { title?: string };
+  };
+};
 
-async function getCommitMessagesGraphQL(eventsToFetch: any[], headers: Record<string, string>) {
-  if (eventsToFetch.length === 0) return {};
+type CommitEvent = GithubEvent & {
+  repo: { name: string };
+  payload: { head: string };
+};
+
+type GithubActivity = { repo: string; date: string; message: string };
+
+async function getCommitMessagesGraphQL(
+  events: CommitEvent[],
+  headers: Record<string, string>
+): Promise<Record<string, string>> {
+  if (events.length === 0) return {};
 
   let query = "query {\n";
-  eventsToFetch.forEach((e, i) => {
+  events.forEach((e, i) => {
     const [owner, name] = e.repo.name.split("/");
     query += `  repo${i}: repository(owner: "${owner}", name: "${name}") {
     object(oid: "${e.payload.head}") {
@@ -32,7 +57,7 @@ async function getCommitMessagesGraphQL(eventsToFetch: any[], headers: Record<st
     const { data } = await res.json();
     const results: Record<string, string> = {};
     if (data) {
-      eventsToFetch.forEach((e, i) => {
+      events.forEach((e, i) => {
         const msg = data[`repo${i}`]?.object?.message;
         if (msg) results[e.payload.head] = msg;
       });
@@ -87,61 +112,69 @@ export async function getLiveGithubData() {
 
     if (userRes.status !== "fulfilled" || !userRes.value.ok) {
       return {
-        ...API_DATA["/github"],
+        ...(API_DATA["/github"] as Record<string, unknown>),
         _meta: { source: "snapshot_fallback", status: "cached" },
       };
     }
 
     const userData = await userRes.value.json();
-    let recentActivity = API_DATA["/github"].recent_activity;
+    let recentActivity: GithubActivity[] =
+      (API_DATA["/github"] as { recent_activity?: GithubActivity[] }).recent_activity ?? [];
 
     if (eventsRes.status === "fulfilled" && eventsRes.value.ok) {
       const events = await eventsRes.value.json();
       if (Array.isArray(events) && events.length > 0) {
-        const slicedEvents = events.slice(0, 6);
+        const slicedEvents = events.slice(0, 6) as GithubEvent[];
         let commitMessageMap: Record<string, string> = {};
 
-        const eventsToFetch = slicedEvents.filter((e: any) => {
-          if (e.type === "PushEvent") {
-            const commits = Array.isArray(e.payload?.commits) ? e.payload.commits : [];
-            const commitMsg = commits.find((c: any) => c?.message && c.message.trim().length > 0)?.message;
-            return !commitMsg && e.payload?.head && e.repo?.name;
-          }
-          return false;
+        const eventsToFetch = slicedEvents.filter((e): e is CommitEvent => {
+          if (e.type !== "PushEvent") return false;
+          const commits = Array.isArray(e.payload?.commits) ? e.payload.commits : [];
+          const commitMsg = commits.find(
+            (c) => c?.message && c.message.trim().length > 0
+          )?.message;
+          return !commitMsg && Boolean(e.payload?.head) && Boolean(e.repo?.name);
         });
 
         if (eventsToFetch.length > 0) {
           if (token) {
             const graphQLMessages = await getCommitMessagesGraphQL(eventsToFetch, headers);
             commitMessageMap = graphQLMessages;
-            const missingEvents = eventsToFetch.filter((e: any) => !commitMessageMap[e.payload.head]);
+            const missingEvents = eventsToFetch.filter(
+              (e) => !commitMessageMap[e.payload.head]
+            );
             if (missingEvents.length > 0) {
               const msgs = await Promise.all(
-                missingEvents.map((e: any) => getCommitMessage(e.repo.name, e.payload.head, headers))
+                missingEvents.map((e) =>
+                  getCommitMessage(e.repo.name, e.payload.head, headers)
+                )
               );
-              missingEvents.forEach((e: any, i: number) => {
+              missingEvents.forEach((e, i) => {
                 if (msgs[i]) commitMessageMap[e.payload.head] = msgs[i] as string;
               });
             }
           } else {
             const msgs = await Promise.all(
-              eventsToFetch.map((e: any) => getCommitMessage(e.repo.name, e.payload.head, headers))
+              eventsToFetch.map((e) =>
+                getCommitMessage(e.repo.name, e.payload.head, headers)
+              )
             );
-            eventsToFetch.forEach((e: any, i: number) => {
+            eventsToFetch.forEach((e, i) => {
               if (msgs[i]) commitMessageMap[e.payload.head] = msgs[i] as string;
             });
           }
         }
 
-        recentActivity = slicedEvents.map((e: any) => {
+        recentActivity = slicedEvents.map((e) => {
           let message = "Repository activity";
 
           if (e.type === "PushEvent") {
             const commits = Array.isArray(e.payload?.commits) ? e.payload.commits : [];
-            let commitMsg = commits.find((c: any) => c?.message && c.message.trim().length > 0)?.message;
+            let commitMsg = commits.find(
+              (c) => c?.message && c.message.trim().length > 0
+            )?.message;
 
-            // If event payload has no commit messages (standard GitHub behavior for pushes), fetch from commits API by head sha
-            if (!commitMsg && e.payload?.head && e.repo?.name) {
+            if (!commitMsg && e.payload?.head) {
               commitMsg = commitMessageMap[e.payload.head];
             }
 
@@ -172,7 +205,7 @@ export async function getLiveGithubData() {
             message = `Forked repository`;
           }
 
-          const dateStr = new Date(e.created_at).toLocaleDateString(undefined, {
+          const dateStr = new Date(e.created_at ?? 0).toLocaleDateString(undefined, {
             month: "short",
             day: "numeric",
             timeZone: "UTC",
@@ -186,8 +219,6 @@ export async function getLiveGithubData() {
         });
       }
     }
-
-
 
     return {
       public_repositories: userData.public_repos,
@@ -208,8 +239,50 @@ export async function getLiveGithubData() {
     };
   } catch {
     return {
-      ...API_DATA["/github"],
+      ...(API_DATA["/github"] as Record<string, unknown>),
       _meta: { source: "snapshot_fallback", status: "cached" },
     };
   }
+}
+
+/** Current star counts for the given repositories, keyed by `owner/name`. */
+export async function getRepoStars(
+  fullNames: readonly string[]
+): Promise<Record<string, number>> {
+  if (fullNames.length === 0) return {};
+
+  const token = process.env.GITHUB_PAT || process.env.GITHUB_TOKEN;
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "mbayue-portfolio",
+  };
+  if (token) {
+    headers.Authorization = token.startsWith("github_pat_")
+      ? `Bearer ${token.trim()}`
+      : `token ${token.trim()}`;
+  }
+
+  const results = await Promise.allSettled(
+    fullNames.map(async (fullName) => {
+      const res = await fetch(`https://api.github.com/repos/${fullName}`, {
+        headers,
+        signal: AbortSignal.timeout(5000),
+        next: { revalidate: 3600 },
+      });
+      if (!res.ok) throw new Error(`GitHub ${res.status}`);
+      const data = await res.json();
+      if (typeof data.stargazers_count !== "number") {
+        throw new Error("missing stargazers_count");
+      }
+      return [fullName, data.stargazers_count] as const;
+    })
+  );
+
+  const stars: Record<string, number> = {};
+  for (const result of results) {
+    if (result.status === "fulfilled") {
+      stars[result.value[0]] = result.value[1];
+    }
+  }
+  return stars;
 }

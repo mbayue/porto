@@ -13,19 +13,18 @@ export const ROUTES: ApiRoute[] = [
   { path: "/experience", method: "GET", desc: "roles and production history" },
   { path: "/github", method: "GET", desc: "repository metrics and commits" },
   { path: "/contact", method: "GET", desc: "communication channels" },
-  { path: "/messages", method: "POST", desc: "send a message payload" },
+  { path: "/messages", method: "POST", desc: "open an email draft" },
 ];
 
-export const API_DATA: Record<string, any> = {
+export const API_DATA: Record<string, unknown> = {
   "/": {
     service: "bayue.my.id",
-    version: "v2.1.0",
+    version: "v2.2.0",
     status: "healthy",
-    uptime: "99.98%",
     engineer: {
       name: "Bayu Erich",
       role: "Backend Engineer",
-      location: "Tuban, East Java, Indonesia",
+      location: "Jakarta, Indonesia",
       headline: "Building reliable APIs and backend systems.",
       intro: "I build APIs, write SQL, and deploy services on Linux.",
       available_for: [
@@ -51,7 +50,7 @@ export const API_DATA: Record<string, any> = {
       "Production service maintenance.",
       "Database tuning and API design."
     ],
-    bio: "Backend engineer based in Tuban, Indonesia. I maintain core production APIs, review pull requests, deploy Linux servers, and build developer utilities. Most of my work centers on TypeScript, Go, and PostgreSQL.",
+    bio: "Backend engineer based in Jakarta, Indonesia. I maintain core production APIs, review pull requests, deploy Linux servers, and build developer utilities. Most of my work centers on TypeScript, Go, and PostgreSQL.",
     focus: [
       "REST API design",
       "Query optimization",
@@ -89,6 +88,13 @@ export const API_DATA: Record<string, any> = {
     total: 7,
     data: [
       {
+        name: "macro",
+        category: "platform",
+        description: "Load-testing platform that turns a plain-language traffic description into a safe, measured capacity report with k6 sandboxes.",
+        tags: ["TypeScript", "Bun", "k6", "gVisor"],
+        url: "https://macro.my.id"
+      },
+      {
         name: "gitSdm",
         category: "web app",
         description: "Interactive visualizer for repository structure, dependencies, and file connections.",
@@ -98,10 +104,17 @@ export const API_DATA: Record<string, any> = {
       {
         name: "pia-scrap",
         category: "tool",
-        stars: 14,
+        stars: 16,
         description: "Python scraper that extracts web novel chapters into clean EPUB files.",
         tags: ["Python", "Beautiful Soup", "EPUB"],
         url: "https://github.com/mbayue/pia-scrap"
+      },
+      {
+        name: "waka-pi",
+        category: "tool",
+        description: "WakaTime plugin for the Pi and Oh-My-Pi coding agents, reporting coding activity automatically.",
+        tags: ["TypeScript", "WakaTime", "Pi"],
+        url: "https://github.com/mbayue/waka-pi"
       },
       {
         name: "sketchbook_",
@@ -109,13 +122,6 @@ export const API_DATA: Record<string, any> = {
         description: "Single-page art gallery showcasing sketches and finished illustrations.",
         tags: ["React", "Vite", "Tailwind CSS"],
         url: "https://sketch.my.id"
-      },
-      {
-        name: "keking",
-        category: "automation",
-        description: "Discord audio bot with music queue controls and server utilities.",
-        tags: ["Node.js", "Discord.js"],
-        url: "https://github.com/mbayue/keking"
       },
       {
         name: "novelpia-reader",
@@ -130,13 +136,6 @@ export const API_DATA: Record<string, any> = {
         description: "Batch downloader script with resumable file downloads and status checks.",
         tags: ["PowerShell", "aria2c"],
         url: "https://github.com/mbayue/pixeldrain-bypasser"
-      },
-      {
-        name: "porto",
-        category: "web app",
-        description: "Developer portfolio and API console built with Next.js, TypeScript, and Tailwind CSS.",
-        tags: ["TypeScript", "Next.js", "Tailwind CSS"],
-        url: "https://github.com/mbayue/porto"
       }
     ]
   },
@@ -203,39 +202,39 @@ export const API_DATA: Record<string, any> = {
     ]
   },
   "/github": {
-    public_repositories: 42,
-    original_projects: 25,
-    repository_stars: 18,
+    public_repositories: 46,
+    original_projects: 30,
+    repository_stars: 22,
     followers: 36,
     languages: {
-      JavaScript: 50,
-      TypeScript: 27,
-      Python: 9,
-      Rust: 5,
-      PowerShell: 5,
-      Go: 5
+      JavaScript: 60,
+      TypeScript: 30,
+      Python: 5,
+      Rust: 2,
+      CSS: 1,
+      HTML: 0.7
     },
     note: "Public GitHub repositories count.",
     recent_activity: [
       {
-        repo: "mbayue/gitSdm",
-        date: "Sep 13",
-        message: "fix: simulation stability, queue abort handling, endpoint retries, and manifest parser"
+        repo: "mbayue/macro",
+        date: "Dec 5",
+        message: "fix(discover): reject executable URL schemes case-insensitively"
       },
       {
-        repo: "mbayue/gitSdm",
-        date: "Sep 14",
-        message: "fix(dev): remove syntax brace in dev-api middleware"
+        repo: "mbayue/macro",
+        date: "Dec 5",
+        message: "test(approve): apply mutation substitutions globally"
       },
       {
-        repo: "mbayue/gitSdm",
-        date: "Sep 14",
-        message: "update: server/dev-api.ts"
+        repo: "mbayue/macro",
+        date: "Dec 5",
+        message: "test(compare): strip display formatting globally"
       },
       {
-        repo: "mbayue/gitSdm",
-        date: "Sep 14",
-        message: "update: AGENTS.md"
+        repo: "mbayue/macro",
+        date: "Dec 5",
+        message: "chore(deps): bump nats.go and fiberprometheus"
       }
     ]
   },
@@ -247,9 +246,10 @@ export const API_DATA: Record<string, any> = {
     status: "Available for backend roles, contracts, and conversations."
   },
   "/messages": {
-    status: "201 Created",
-    accepted: { channel: "email", address: "bayu.erich@gmail.com" },
-    message: "Direct contact endpoint. Messages forward directly to bayu.erich@gmail.com.",
-    next: "Send an email or use the terminal form below."
+    method: "POST",
+    status: "draft",
+    accepted: { channel: "mail", address: "bayu.erich@gmail.com" },
+    message: "Contact endpoint. The web console opens a prefilled email draft; this endpoint stores and sends nothing.",
+    next: "Send the draft from your mail client, or email bayu.erich@gmail.com directly."
   }
 };
