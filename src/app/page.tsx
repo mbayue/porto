@@ -59,6 +59,12 @@ interface JsonNodeProps {
   depth?: number;
 }
 
+function preferredScrollBehavior(): ScrollBehavior {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? "auto"
+    : "smooth";
+}
+
 function JsonTree({ k, val, depth = 0 }: JsonNodeProps) {
   const [collapsed, setCollapsed] = useState(false);
   const isArr = Array.isArray(val);
@@ -115,7 +121,7 @@ function JsonTree({ k, val, depth = 0 }: JsonNodeProps) {
         <span className="text-[#a0a0a0] text-xs group-hover:text-white transition-colors">
           {count} {isArr ? (count === 1 ? "item" : "items") : (count === 1 ? "key" : "keys")}
         </span>
-        {collapsed && <span className="text-[#8a8a8a]">... {closeBracket}</span>}
+        {collapsed && <span className="text-[#8a8a8a]">… {closeBracket}</span>}
       </button>
 
       {!collapsed && (
@@ -254,6 +260,8 @@ export default function ApiConsolePage() {
     recent_activity?: ActivityRow[];
   };
 
+  const projectRows = (responseData as { data?: ProjectRow[] }).data;
+
   const copyToClipboard = async (text: string, isCurl: boolean) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -326,7 +334,7 @@ export default function ApiConsolePage() {
               onClick={() => {
                 document
                   .getElementById("console")
-                  ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  ?.scrollIntoView({ behavior: preferredScrollBehavior(), block: "start" });
               }}
               className="px-4 py-2 bg-white text-black font-medium text-[13px] hover:bg-[#e0e0e0] transition-colors inline-flex items-center gap-2"
             >
@@ -429,6 +437,7 @@ export default function ApiConsolePage() {
                   <div className="flex items-center border border-[#222222] p-0.5 text-[13px]">
                     <button
                       type="button"
+                      aria-pressed={viewMode === "json"}
                       onClick={() => setViewMode("json")}
                       className={`px-3 py-1.5 min-h-[32px] sm:min-h-[30px] transition-colors flex items-center justify-center ${
                         viewMode === "json" ? "bg-white text-black font-semibold" : "text-[#a0a0a0] hover:text-white"
@@ -438,6 +447,7 @@ export default function ApiConsolePage() {
                     </button>
                     <button
                       type="button"
+                      aria-pressed={viewMode === "rendered"}
                       onClick={() => setViewMode("rendered")}
                       className={`px-3 py-1.5 min-h-[32px] sm:min-h-[30px] transition-colors flex items-center justify-center ${
                         viewMode === "rendered" ? "bg-white text-black font-semibold" : "text-[#a0a0a0] hover:text-white"
@@ -545,6 +555,7 @@ export default function ApiConsolePage() {
                             placeholder="Type your message, opportunity, or question…"
                             required
                             aria-required="true"
+                            autoComplete="off"
                             rows={3}
                             className="w-full bg-black border border-[#222222] px-3 py-1.5 text-[13px] text-white font-mono focus:border-white resize-none"
                           />
@@ -580,9 +591,14 @@ export default function ApiConsolePage() {
                     {currentPath === "/projects" ? (
                       <div className="space-y-3">
                         <div className="text-[13px] text-[#a8a8a8] pb-2 border-b border-[#222222]">
-                          {profile.projects.length} shipped engineering projects
+                          {projectRows?.length ?? profile.projects.length} shipped engineering projects
                         </div>
-                        {(responseData as { data?: ProjectRow[] }).data?.map((p) => (
+                        {!projectRows?.length && (
+                          <div className="p-3 border border-[#222222] bg-[#0f0f0f] text-[13px] text-[#a8a8a8]">
+                            No projects to show right now.
+                          </div>
+                        )}
+                        {projectRows?.map((p) => (
                           <div key={p.name} className="p-3 border border-[#222222] bg-[#0f0f0f]">
                             <div className="flex justify-between items-baseline gap-2 min-w-0">
                               <a
@@ -835,7 +851,7 @@ export default function ApiConsolePage() {
             <div className="text-[#a0a0a0] select-none"># Query live from your own terminal</div>
             <div className="mt-1 text-white font-medium flex items-center gap-2">
               <span className="text-[#03b000] select-none">$</span>
-              <span translate="no">curl -s https://bayue.my.id/api/projects | jq &apos;.data[].name&apos;</span>
+              <span translate="no">curl -s {apiOrigin}/api/projects | jq &apos;.data[].name&apos;</span>
             </div>
             <div className="mt-2 text-[#b8b8b8] space-y-1">
               <div>&quot;macro&quot;</div>
@@ -884,7 +900,7 @@ export default function ApiConsolePage() {
             </Link>
             <button
               type="button"
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              onClick={() => window.scrollTo({ top: 0, behavior: preferredScrollBehavior() })}
               className="py-1 hover:text-white transition-colors inline-flex items-center gap-1 min-h-[36px]"
             >
               <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />

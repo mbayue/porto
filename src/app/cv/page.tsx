@@ -32,7 +32,7 @@ const projects = (API_DATA["/projects"] as { data: CvProject[] }).data;
 };
 
   return (
-    <div className={`min-h-screen bg-white text-[#16181d] font-sans antialiased selection:bg-black selection:text-white`}>
+    <div className={`min-h-screen bg-white text-[#16181d] font-sans antialiased selection:bg-black selection:text-white [color-scheme:light]`}>
       <main id="main-content" className={`max-w-[1080px] mx-auto px-4 sm:px-8 ${compact ? "py-4" : "py-6 sm:py-10"}`}>
         {/* Navigation / Actions Bar */}
         <div className={`flex flex-wrap items-center justify-between gap-4 border-b border-[#e2e3e1] print:hidden ${compact ? "pb-2" : "pb-4"}`}>
