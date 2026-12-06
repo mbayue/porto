@@ -16,12 +16,11 @@ export const ROUTES: ApiRoute[] = [
   { path: "/messages", method: "POST", desc: "send a message payload" },
 ];
 
-export const API_DATA: Record<string, any> = {
+export const API_DATA: Record<string, unknown> = {
   "/": {
     service: "bayue.my.id",
     version: "v2.1.0",
     status: "healthy",
-    uptime: "99.98%",
     engineer: {
       name: "Bayu Erich",
       role: "Backend Engineer",
@@ -89,6 +88,13 @@ export const API_DATA: Record<string, any> = {
     total: 7,
     data: [
       {
+        name: "macro",
+        category: "platform",
+        description: "Load-testing platform that turns a plain-language traffic description into a safe, measured capacity report with k6 sandboxes.",
+        tags: ["TypeScript", "Bun", "k6", "gVisor"],
+        url: "https://macro.my.id"
+      },
+      {
         name: "gitSdm",
         category: "web app",
         description: "Interactive visualizer for repository structure, dependencies, and file connections.",
@@ -98,7 +104,7 @@ export const API_DATA: Record<string, any> = {
       {
         name: "pia-scrap",
         category: "tool",
-        stars: 14,
+        stars: 16,
         description: "Python scraper that extracts web novel chapters into clean EPUB files.",
         tags: ["Python", "Beautiful Soup", "EPUB"],
         url: "https://github.com/mbayue/pia-scrap"
@@ -130,13 +136,6 @@ export const API_DATA: Record<string, any> = {
         description: "Batch downloader script with resumable file downloads and status checks.",
         tags: ["PowerShell", "aria2c"],
         url: "https://github.com/mbayue/pixeldrain-bypasser"
-      },
-      {
-        name: "porto",
-        category: "web app",
-        description: "Developer portfolio and API console built with Next.js, TypeScript, and Tailwind CSS.",
-        tags: ["TypeScript", "Next.js", "Tailwind CSS"],
-        url: "https://github.com/mbayue/porto"
       }
     ]
   },
@@ -203,9 +202,9 @@ export const API_DATA: Record<string, any> = {
     ]
   },
   "/github": {
-    public_repositories: 42,
+    public_repositories: 46,
     original_projects: 25,
-    repository_stars: 18,
+    repository_stars: 107,
     followers: 36,
     languages: {
       JavaScript: 50,
@@ -247,9 +246,10 @@ export const API_DATA: Record<string, any> = {
     status: "Available for backend roles, contracts, and conversations."
   },
   "/messages": {
-    status: "201 Created",
-    accepted: { channel: "email", address: "bayu.erich@gmail.com" },
-    message: "Direct contact endpoint. Messages forward directly to bayu.erich@gmail.com.",
-    next: "Send an email or use the terminal form below."
+    method: "POST",
+    status: "draft",
+    accepted: { channel: "mail", address: "bayu.erich@gmail.com" },
+    message: "Contact endpoint. The web console opens a prefilled email draft; this endpoint stores and sends nothing.",
+    next: "Send the draft from your mail client, or email bayu.erich@gmail.com directly."
   }
 };

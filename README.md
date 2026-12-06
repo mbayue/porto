@@ -15,7 +15,7 @@ Every route returns JSON when requested through `/api` or inspectable through th
 | `/api/architecture` | System design, data flow, and runtime stack |
 | `/api/projects` | Production apps and open-source tools with links and metrics |
 | `/api/experience` | Work history and engineering roles |
-| `/api/skills` | Languages, runtimes, frameworks, and tools |
+| `/api/stack` | Languages, runtimes, frameworks, and tools |
 | `/api/github` | Public GitHub push events with commit messages |
 | `/api/contact` | Email, LinkedIn, GitHub, and PGP key |
 

@@ -1,6 +1,23 @@
 import { API_DATA } from "@/data/apiData";
 import { profile } from "@/data/profile";
 
+type GithubEvent = {
+  type?: string;
+  created_at?: string;
+  repo?: { name?: string };
+  payload?: {
+    commits?: Array<{ message?: string }>;
+    head?: string;
+    ref?: string;
+    size?: number;
+    distinct_size?: number;
+    ref_type?: string;
+    action?: string;
+    pull_request?: { title?: string };
+    issue?: { title?: string };
+  };
+};
+
 async function getCommitMessage(repoName: string, sha: string, headers: Record<string, string>) {
   try {
     const res = await fetch(`https://api.github.com/repos/${repoName}/commits/${sha}`, {
@@ -45,24 +62,28 @@ export async function getLiveGithubData() {
 
     if (userRes.status !== "fulfilled" || !userRes.value.ok) {
       return {
-        ...API_DATA["/github"],
+        ...(API_DATA["/github"] as Record<string, unknown>),
         _meta: { source: "snapshot_fallback", status: "cached" },
       };
     }
 
     const userData = await userRes.value.json();
-    let recentActivity = API_DATA["/github"].recent_activity;
+    type GithubActivity = { repo: string; date: string; message: string };
+    let recentActivity: GithubActivity[] =
+      (API_DATA["/github"] as { recent_activity?: GithubActivity[] }).recent_activity ?? [];
 
     if (eventsRes.status === "fulfilled" && eventsRes.value.ok) {
       const events = await eventsRes.value.json();
       if (Array.isArray(events) && events.length > 0) {
         recentActivity = await Promise.all(
-          events.slice(0, 6).map(async (e: any) => {
+          events.slice(0, 6).map(async (e: GithubEvent) => {
             let message = "Repository activity";
 
             if (e.type === "PushEvent") {
               const commits = Array.isArray(e.payload?.commits) ? e.payload.commits : [];
-              let commitMsg = commits.find((c: any) => c?.message && c.message.trim().length > 0)?.message;
+              let commitMsg = commits.find(
+                (c) => c?.message && c.message.trim().length > 0
+              )?.message;
 
               // If event payload has no commit messages (standard GitHub behavior for pushes), fetch from commits API by head sha
               if (!commitMsg && e.payload?.head && e.repo?.name) {
@@ -79,28 +100,28 @@ export async function getLiveGithubData() {
                 message = "Pushed code changes";
               }
             } else if (e.type === "WatchEvent") {
-            message = "Starred repository";
-          } else if (e.type === "CreateEvent") {
-            const refType = e.payload?.ref_type || "repository";
-            const ref = e.payload?.ref ? ` ${e.payload.ref}` : "";
-            message = `Created ${refType}${ref}`;
-          } else if (e.type === "PullRequestEvent") {
-            const action = e.payload?.action || "opened";
-            const title = e.payload?.pull_request?.title;
-            message = title ? `${action} PR: ${title}` : `${action} pull request`;
-          } else if (e.type === "IssuesEvent") {
-            const action = e.payload?.action || "opened";
-            const title = e.payload?.issue?.title;
-            message = title ? `${action} issue: ${title}` : `${action} issue`;
-          } else if (e.type === "ForkEvent") {
-            message = `Forked repository`;
-          }
+              message = "Starred repository";
+            } else if (e.type === "CreateEvent") {
+              const refType = e.payload?.ref_type || "repository";
+              const ref = e.payload?.ref ? ` ${e.payload.ref}` : "";
+              message = `Created ${refType}${ref}`;
+            } else if (e.type === "PullRequestEvent") {
+              const action = e.payload?.action || "opened";
+              const title = e.payload?.pull_request?.title;
+              message = title ? `${action} PR: ${title}` : `${action} pull request`;
+            } else if (e.type === "IssuesEvent") {
+              const action = e.payload?.action || "opened";
+              const title = e.payload?.issue?.title;
+              message = title ? `${action} issue: ${title}` : `${action} issue`;
+            } else if (e.type === "ForkEvent") {
+              message = `Forked repository`;
+            }
 
-          const dateStr = new Date(e.created_at).toLocaleDateString(undefined, {
-            month: "short",
-            day: "numeric",
-            timeZone: "UTC",
-          });
+            const dateStr = new Date(e.created_at ?? 0).toLocaleDateString(undefined, {
+              month: "short",
+              day: "numeric",
+              timeZone: "UTC",
+            });
 
             return {
               repo: e.repo?.name || "mbayue",
@@ -131,8 +152,50 @@ export async function getLiveGithubData() {
     };
   } catch {
     return {
-      ...API_DATA["/github"],
+      ...(API_DATA["/github"] as Record<string, unknown>),
       _meta: { source: "snapshot_fallback", status: "cached" },
     };
   }
+}
+
+/** Current star counts for the given repositories, keyed by `owner/name`. */
+export async function getRepoStars(
+  fullNames: readonly string[]
+): Promise<Record<string, number>> {
+  if (fullNames.length === 0) return {};
+
+  const token = process.env.GITHUB_PAT || process.env.GITHUB_TOKEN;
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "mbayue-portfolio",
+  };
+  if (token) {
+    headers.Authorization = token.startsWith("github_pat_")
+      ? `Bearer ${token.trim()}`
+      : `token ${token.trim()}`;
+  }
+
+  const results = await Promise.allSettled(
+    fullNames.map(async (fullName) => {
+      const res = await fetch(`https://api.github.com/repos/${fullName}`, {
+        headers,
+        signal: AbortSignal.timeout(5000),
+        next: { revalidate: 3600 },
+      });
+      if (!res.ok) throw new Error(`GitHub ${res.status}`);
+      const data = await res.json();
+      if (typeof data.stargazers_count !== "number") {
+        throw new Error("missing stargazers_count");
+      }
+      return [fullName, data.stargazers_count] as const;
+    })
+  );
+
+  const stars: Record<string, number> = {};
+  for (const result of results) {
+    if (result.status === "fulfilled") {
+      stars[result.value[0]] = result.value[1];
+    }
+  }
+  return stars;
 }

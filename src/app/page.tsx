@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useId } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   Copy,
@@ -13,18 +13,54 @@ import {
   Layers,
   Code2
 } from "lucide-react";
-import { API_DATA, ROUTES, ApiRoute } from "@/data/apiData";
+import { API_DATA, ROUTES } from "@/data/apiData";
+
+type JsonValue =
+  | string
+  | number
+  | boolean
+  | null
+  | JsonValue[]
+  | { [key: string]: JsonValue };
+
+type ProjectRow = {
+  name: string;
+  category?: string;
+  description?: string;
+  stars?: number;
+  tags?: string[];
+  url?: string;
+};
+
+type ExperienceRow = {
+  company: string;
+  role: string;
+  period: string;
+  location?: string;
+  highlights?: string[];
+};
+
+type ActivityRow = { repo: string; date: string; message: string };
+
+type MessageDraft = {
+  status: string;
+  timestamp: string;
+  sender: string;
+  body: string;
+  delivery: string;
+  action: string;
+};
 
 interface JsonNodeProps {
   k: string | null;
-  val: any;
+  val: JsonValue;
   depth?: number;
 }
 
 function JsonTree({ k, val, depth = 0 }: JsonNodeProps) {
   const [collapsed, setCollapsed] = useState(false);
   const isArr = Array.isArray(val);
-  const isObj = val && typeof val === "object" && !isArr;
+  const isObj = typeof val === "object" && val !== null && !isArr;
 
   if (!isArr && !isObj) {
     let valClass = "text-[#ededed]";
@@ -54,8 +90,8 @@ function JsonTree({ k, val, depth = 0 }: JsonNodeProps) {
     );
   }
 
-  const keys = isArr ? null : Object.keys(val);
-  const count = isArr ? val.length : keys!.length;
+  const keys = isObj ? Object.keys(val as { [key: string]: JsonValue }) : null;
+  const count = isArr ? (val as JsonValue[]).length : keys!.length;
   const openBracket = isArr ? "[" : "{";
   const closeBracket = isArr ? "]" : "}";
 
@@ -83,14 +119,14 @@ function JsonTree({ k, val, depth = 0 }: JsonNodeProps) {
       {!collapsed && (
         <div className="pl-4 ml-1.5 border-l border-[#222222] my-0.5 space-y-0.5">
           {isArr
-            ? val.map((item: any, idx: number) => (
+            ? (val as JsonValue[]).map((item, idx) => (
                 <JsonTree key={idx} k={String(idx)} val={item} depth={depth + 1} />
               ))
             : keys!.map((keyName) => (
                 <JsonTree
                   key={keyName}
                   k={keyName}
-                  val={val[keyName]}
+                  val={(val as { [key: string]: JsonValue })[keyName]}
                   depth={depth + 1}
                 />
               ))}
@@ -105,15 +141,23 @@ function JsonTree({ k, val, depth = 0 }: JsonNodeProps) {
 }
 
 export default function ApiConsolePage() {
-  const [currentPath, setCurrentPath] = useState<string>("/");
-  const [viewMode, setViewMode] = useState<"json" | "rendered">("json");
+  const [currentPath, setCurrentPath] = useState<string>(() => {
+    if (typeof window === "undefined") return "/";
+    const hash = window.location.hash.replace(/^#/, "");
+    return hash && API_DATA[hash] ? hash : "/";
+  });
+  const [viewMode, setViewMode] = useState<"json" | "rendered">(() => {
+    if (typeof window === "undefined") return "json";
+    const v = new URLSearchParams(window.location.search).get("view");
+    return v === "cards" || v === "rendered" ? "rendered" : "json";
+  });
   const [copiedCurl, setCopiedCurl] = useState(false);
   const [copiedJson, setCopiedJson] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [msgEmail, setMsgEmail] = useState("");
   const [msgBody, setMsgBody] = useState("");
-  const [msgResponse, setMsgResponse] = useState<any>(null);
-  const [liveGithub, setLiveGithub] = useState<any>(null);
+  const [msgResponse, setMsgResponse] = useState<MessageDraft | null>(null);
+  const [liveGithub, setLiveGithub] = useState<Record<string, unknown> | null>(null);
 
   // Fetch live GitHub data on mount
   useEffect(() => {
@@ -138,13 +182,7 @@ export default function ApiConsolePage() {
     return () => window.removeEventListener("hashchange", handleHash);
   }, []);
 
-  // Deep-link viewMode via ?view=cards (default json omits param)
-  useEffect(() => {
-    const v = new URLSearchParams(window.location.search).get("view");
-    if (v === "cards" || v === "rendered") {
-      setViewMode("rendered");
-    }
-  }, []);
+  // Deep-link viewMode is read in the lazy initializer above.
 
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -166,7 +204,7 @@ export default function ApiConsolePage() {
 
   const selectRoute = (path: string) => {
     setCurrentPath(path);
-    window.location.hash = path;
+    window.history.pushState(null, "", `#${path}`);
   };
 
   const currentRouteData = ROUTES.find((r) => r.path === currentPath) || {
@@ -179,14 +217,21 @@ export default function ApiConsolePage() {
   const apiUrl =
     `https://bayue.my.id/api${currentPath === "/" ? "" : currentPath}`;
 
-  const responseData =
-    currentPath === "/github" && liveGithub
-      ? liveGithub
-      : API_DATA[currentPath] || {
-          error: "not_found",
-          message: `No endpoint at ${currentPath}.`,
-          hint: "GET / lists every route.",
-        };
+  const responseData = (
+    currentPath === "/github" && liveGithub ? liveGithub : API_DATA[currentPath]
+  ) as JsonValue ?? {
+    error: "not_found",
+    message: `No endpoint at ${currentPath}.`,
+    hint: "GET / lists every route.",
+  };
+
+  const gh = responseData as {
+    public_repositories?: number;
+    followers?: number;
+    following?: number;
+    public_gists?: number;
+    recent_activity?: ActivityRow[];
+  };
 
   const copyToClipboard = async (text: string, isCurl: boolean) => {
     try {
@@ -410,7 +455,7 @@ export default function ApiConsolePage() {
                   {currentPath === "/github" && (
                     <span className="inline-flex items-center gap-1 text-[10px] text-[#03b000] border border-[#03b000]/40 px-1.5 py-0.5 ml-1">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#03b000] animate-pulse motion-reduce:animate-none" aria-hidden="true" />
-                      <span>{liveGithub?._meta?.status === "live" ? "LIVE SYNC" : "GITHUB"}</span>
+                      <span>{(liveGithub as { _meta?: { status?: string } } | null)?._meta?.status === "live" ? "LIVE SYNC" : "GITHUB"}</span>
                     </span>
                   )}
                 </div>
@@ -425,21 +470,21 @@ export default function ApiConsolePage() {
                   <div className="space-y-4">
                     <div className="p-4 border border-[#222222] bg-[#0c0c0c]">
                       <div className="text-xs text-[#888888] mb-1 font-semibold uppercase tracking-wider">
-                        Interactive POST Payload Dispatcher
+                        POST /messages
                       </div>
                       <p className="text-xs text-[#555555] mb-4">
-                        Send a message payload directly to Bayu Erich. Submitting opens your client with prefilled headers.
+                        Compose a message. Submitting opens your email client with the subject and body prefilled; nothing is sent until you send it there.
                       </p>
                       <form
                         onSubmit={(e) => {
                           e.preventDefault();
                           const payload = {
-                            status: "201 Created",
+                            status: "draft_opened",
                             timestamp: new Date().toISOString(),
                             sender: msgEmail || "anonymous_developer",
                             body: msgBody || "(empty message)",
-                            delivery: "direct line to bayu.erich@gmail.com",
-                            action: "Dispatched to mail client"
+                            delivery: "mail client (mailto)",
+                            action: "Prefilled email draft"
                           };
                           setMsgResponse(payload);
                           const mailto = `mailto:bayu.erich@gmail.com?subject=${encodeURIComponent(
@@ -488,7 +533,7 @@ export default function ApiConsolePage() {
                           className="px-4 py-2 bg-white text-black text-xs font-semibold hover:bg-[#e0e0e0] transition-colors inline-flex items-center gap-2"
                         >
                           <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Dispatch POST /messages</span>
+                          <span>Open email draft</span>
                         </button>
                       </form>
                     </div>
@@ -496,7 +541,7 @@ export default function ApiConsolePage() {
                     {msgResponse && (
                       <div role="status" aria-live="polite" className="p-3 border border-[#03b000]/40 bg-[#061405]">
                         <div className="text-[11px] text-[#03b000] font-semibold mb-1">
-                          HTTP 201 Created • Payload Dispatched
+                          Draft opened in your mail client
                         </div>
                         <pre className="text-xs text-[#b8f5b4] whitespace-pre-wrap break-words">
                           {JSON.stringify(msgResponse, null, 2)}
@@ -516,7 +561,7 @@ export default function ApiConsolePage() {
                         <div className="text-xs text-[#888888] pb-2 border-b border-[#222222]">
                           7 shipped engineering projects
                         </div>
-                        {responseData.data?.map((p: any) => (
+                        {(responseData as { data?: ProjectRow[] }).data?.map((p) => (
                           <div key={p.name} className="p-3 border border-[#222222] bg-[#0f0f0f]">
                             <div className="flex justify-between items-baseline gap-2 min-w-0">
                               <a
@@ -547,7 +592,7 @@ export default function ApiConsolePage() {
                       </div>
                     ) : currentPath === "/experience" ? (
                       <div className="space-y-4">
-                        {responseData.data?.map((exp: any) => (
+                        {(responseData as { data?: ExperienceRow[] }).data?.map((exp) => (
                           <div key={exp.company} className="p-4 border border-[#222222] bg-[#0f0f0f]">
                             <div className="flex justify-between items-baseline">
                               <h2 className="text-sm font-semibold text-white">{exp.company}</h2>
@@ -570,36 +615,36 @@ export default function ApiConsolePage() {
                           <div className="p-3 border border-[#222222] bg-[#0f0f0f]">
                             <div className="text-[10px] uppercase text-[#666666]">Public Repos</div>
                             <div className="text-xl font-semibold text-white mt-0.5 tabular-nums">
-                              {responseData.public_repositories ?? "—"}
+                              {gh.public_repositories ?? "—"}
                             </div>
                           </div>
                           <div className="p-3 border border-[#222222] bg-[#0f0f0f]">
                             <div className="text-[10px] uppercase text-[#666666]">Followers</div>
                             <div className="text-xl font-semibold text-white mt-0.5 tabular-nums">
-                              {responseData.followers ?? "—"}
+                              {gh.followers ?? "—"}
                             </div>
                           </div>
                           <div className="p-3 border border-[#222222] bg-[#0f0f0f]">
                             <div className="text-[10px] uppercase text-[#666666]">Following</div>
                             <div className="text-xl font-semibold text-white mt-0.5 tabular-nums">
-                              {responseData.following ?? "—"}
+                              {gh.following ?? "—"}
                             </div>
                           </div>
                           <div className="p-3 border border-[#222222] bg-[#0f0f0f]">
                             <div className="text-[10px] uppercase text-[#666666]">Public Gists</div>
                             <div className="text-xl font-semibold text-white mt-0.5 tabular-nums">
-                              {responseData.public_gists ?? "—"}
+                              {gh.public_gists ?? "—"}
                             </div>
                           </div>
                         </div>
 
-                        {responseData.recent_activity?.length > 0 && (
+                        {(gh.recent_activity?.length ?? 0) > 0 && (
                           <div className="p-4 border border-[#222222] bg-[#0f0f0f] space-y-3">
                             <div className="text-xs text-[#888888] font-semibold uppercase tracking-wider">
                               Recent Commit & Activity Stream
                             </div>
                             <div className="divide-y divide-[#1b1b1b]">
-                              {responseData.recent_activity.map((act: any, idx: number) => (
+                              {gh.recent_activity?.map((act, idx) => (
                                 <div key={idx} className="py-2 flex justify-between items-baseline gap-2">
                                   <div className="min-w-0">
                                     <span className="text-xs text-white font-mono">{act.repo}</span>

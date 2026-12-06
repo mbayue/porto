@@ -27,6 +27,9 @@ export const metadata: Metadata = {
   },
   keywords: ["Bayu Erich", "mbayue", "backend engineer", "api", "nextjs", "typescript", "go", "nodejs", "databases", "indonesia"],
   authors: [{ name: "Bayu Erich", url: "https://github.com/mbayue" }],
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     title: "Bayu Erich — Backend Engineer | API Console",
     description: "Backend engineer in Tuban, Indonesia. 9 API endpoints. 7 shipped projects. Live GitHub data. Query it with curl.",
@@ -54,6 +57,34 @@ export const viewport: Viewport = {
   themeColor: "#000000",
 };
 
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Bayu Erich",
+  url: "https://bayue.my.id",
+  image: "https://bayue.my.id/og-image.webp",
+  jobTitle: "Backend Engineer",
+  email: "mailto:bayu.erich@gmail.com",
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Tuban",
+    addressRegion: "East Java",
+    addressCountry: "ID",
+  },
+  sameAs: [
+    "https://github.com/mbayue",
+    "https://www.linkedin.com/in/bayuerich/",
+  ],
+  knowsAbout: [
+    "Backend engineering",
+    "REST API design",
+    "TypeScript",
+    "Go",
+    "PostgreSQL",
+    "Linux",
+  ],
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -65,6 +96,10 @@ export default function RootLayout({
       className={`${firaCode.variable} ${inter.variable} bg-black text-[#ededed] antialiased`}
     >
       <body className="min-h-full bg-black">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+        />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:z-[100] focus:bg-white focus:text-black focus:px-4 focus:py-2 focus:text-sm focus:font-medium"
