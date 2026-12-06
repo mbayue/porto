@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { profile } from "@/data/profile";
+import { siteName } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: `${profile.shortName} — Curriculum Vitae`,
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
     title: `${profile.shortName} — Curriculum Vitae`,
     description: `Printable CV for ${profile.shortName}, ${profile.role} in ${profile.location}.`,
     url: "/cv",
-    siteName: "bayue.my.id",
+    siteName,
     type: "website",
     images: [
       {

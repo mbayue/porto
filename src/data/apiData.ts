@@ -1,5 +1,5 @@
 import { profile } from "./profile";
-import { siteUrl, siteVersion } from "@/lib/site";
+import { siteName, siteUrl, siteVersion } from "@/lib/site";
 
 export interface ApiRoute {
   path: string;
@@ -21,7 +21,7 @@ export const ROUTES: ApiRoute[] = [
 
 export const API_DATA: Record<string, unknown> = {
   "/": {
-    service: "bayue.my.id",
+    service: siteName,
     version: siteVersion,
     status: "healthy",
     engineer: {
@@ -128,22 +128,22 @@ export const API_DATA: Record<string, unknown> = {
     note: "Public GitHub repositories count.",
     recent_activity: [
       {
-        repo: "mbayue/macro",
+        repo: `${profile.github}/macro`,
         date: "Dec 5",
         message: "fix(discover): reject executable URL schemes case-insensitively"
       },
       {
-        repo: "mbayue/macro",
+        repo: `${profile.github}/macro`,
         date: "Dec 5",
         message: "test(approve): apply mutation substitutions globally"
       },
       {
-        repo: "mbayue/macro",
+        repo: `${profile.github}/macro`,
         date: "Dec 5",
         message: "test(compare): strip display formatting globally"
       },
       {
-        repo: "mbayue/macro",
+        repo: `${profile.github}/macro`,
         date: "Dec 5",
         message: "chore(deps): bump nats.go and fiberprometheus"
       }

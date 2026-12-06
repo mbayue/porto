@@ -14,7 +14,7 @@ import {
   Code2
 } from "lucide-react";
 import { API_DATA, ROUTES } from "@/data/apiData";
-import { siteUrl, siteVersion } from "@/lib/site";
+import { siteUrl, siteVersion, siteName } from "@/lib/site";
 import { profile } from "@/data/profile";
 
 type JsonValue =
@@ -284,7 +284,7 @@ export default function ApiConsolePage() {
         <div className="max-w-[1280px] mx-auto px-4 sm:px-8 h-[62px] flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Link href="/" className="font-semibold text-sm tracking-tight text-white flex items-center gap-1.5 py-2">
-              <span translate="no">bayue.my.id</span>
+              <span translate="no">{siteName}</span>
             </Link>
             <span className="text-xs text-[#b0b0b0] border border-[#222222] px-2 py-0.5">
               {siteVersion}
@@ -315,13 +315,14 @@ export default function ApiConsolePage() {
           <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#b0b0b0] mb-5">
             <span className="text-white border border-[#444444] px-1.5 py-0.5">GET</span>
             <span>/</span>
-            <span>service: bayu-erich</span>
+            <span>service: {profile.slug}</span>
             <span className="text-[#666666]">•</span>
             <span>application/json</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-medium tracking-tight leading-[1.15] max-w-3xl">
-            Building reliable APIs and <span className="text-white underline underline-offset-4">backend systems.</span>
+            {profile.headline.slice(0, -profile.headlineAccent.length)}
+            <span className="text-white underline underline-offset-4">{profile.headlineAccent}</span>
           </h1>
 
           <p className="mt-5 text-[#b8b8b8] text-[15px] sm:text-base max-w-2xl leading-relaxed">
@@ -854,20 +855,16 @@ export default function ApiConsolePage() {
               <span translate="no">curl -s {apiOrigin}/api/projects | jq &apos;.data[].name&apos;</span>
             </div>
             <div className="mt-2 text-[#b8b8b8] space-y-1">
-              <div>&quot;macro&quot;</div>
-              <div>&quot;gitSdm&quot;</div>
-              <div>&quot;pia-scrap&quot;</div>
-              <div>&quot;waka-pi&quot;</div>
-              <div>&quot;sketchbook_&quot;</div>
-              <div>&quot;novelpia-reader&quot;</div>
-              <div>&quot;pixeldrain-bypasser&quot;</div>
+              {profile.projects.map((project) => (
+                <div key={project.name}>&quot;{project.name}&quot;</div>
+              ))}
             </div>
           </div>
 
           {/* Social Channels */}
           <div className="flex flex-wrap gap-x-6 gap-y-3 pt-2 text-sm text-[#c8c8c8]">
             <a
-              href="https://github.com/mbayue"
+              href={`https://github.com/${profile.github}`}
               target="_blank"
               rel="noopener noreferrer"
               className="py-1 hover:text-white transition-colors inline-flex items-center min-h-[36px]"
@@ -875,7 +872,7 @@ export default function ApiConsolePage() {
               github.com/{profile.github}
             </a>
             <a
-              href="https://www.linkedin.com/in/bayuerich/"
+              href={profile.linkedin}
               target="_blank"
               rel="noopener noreferrer"
               className="py-1 hover:text-white transition-colors inline-flex items-center min-h-[36px]"

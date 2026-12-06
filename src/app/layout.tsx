@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fira_Code, Inter } from "next/font/google";
 import "./globals.css";
-import { siteUrl } from "@/lib/site";
+import { siteName, siteUrl } from "@/lib/site";
 import { profile } from "@/data/profile";
 import { API_DATA } from "@/data/apiData";
 
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     title: `${profile.shortName} — ${profile.role} | API Console`,
     description: `${profile.role} in ${profile.location}. ${endpointCount} API endpoints. ${projectCount} shipped projects. Live GitHub data. Query it with curl.`,
     url: siteUrl,
-    siteName: "bayue.my.id",
+    siteName,
     type: "website",
     images: [
       {
@@ -83,10 +83,7 @@ const personJsonLd = {
   knowsAbout: [
     "Backend engineering",
     "REST API design",
-    "TypeScript",
-    "Go",
-    "PostgreSQL",
-    "Linux",
+    ...profile.skills.backend,
   ],
 };
 

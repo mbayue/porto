@@ -11,10 +11,12 @@ export const profile = {
   email: "contact@bayue.my.id",
   linkedin: "https://www.linkedin.com/in/bayuerich/",
   github: "mbayue",
+  slug: "bayu-erich",
   tagline: "Backend engineer focused on APIs, database optimization, and server reliability.",
   summary:
     "Backend engineer based in Jakarta, Indonesia. I build REST APIs, tune database queries, deploy Linux servers, and write developer utilities in TypeScript, Go, and PostgreSQL. Previously led backend engineering at Orderfaz.",
   headline: "Building reliable APIs and backend systems.",
+  headlineAccent: "backend systems.",
   intro: "I build APIs, write SQL, and deploy services on Linux.",
   availableFor: [
     "backend engineering roles",

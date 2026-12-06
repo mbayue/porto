@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Printer, Minimize2, ExternalLink } from "lucide-react";
 import { profile } from "@/data/profile";
 import { API_DATA } from "@/data/apiData";
+import { siteName } from "@/lib/site";
 
 export default function CvPage() {
   const [compact, setCompact] = useState(false);
@@ -12,11 +13,11 @@ export default function CvPage() {
   // ?compact=1 loads the compact layout (also used to print a shorter PDF).
   useEffect(() => {
     const syncCompact = () => {
-      if (new URLSearchParams(window.location.search).get("compact") === "1") {
-        setCompact(true);
-      }
+      setCompact(new URLSearchParams(window.location.search).get("compact") === "1");
     };
     syncCompact();
+    window.addEventListener("popstate", syncCompact);
+    return () => window.removeEventListener("popstate", syncCompact);
   }, []);
 
   const handlePrint = () => {
@@ -102,7 +103,7 @@ const projects = (API_DATA["/projects"] as { data: CvProject[] }).data;
             </span>
           </div>
           <p className="font-mono text-xs sm:text-[13px] text-[#4a5058] mt-0.5">
-            {profile.location} • open to backend roles and contracts
+            {profile.location} · open to {profile.availableFor[0]} and {profile.availableFor[1]}
           </p>
           <p className={`text-[#33383f] max-w-4xl leading-relaxed ${compact ? "mt-1.5 text-xs sm:text-[13px]" : "mt-3 text-sm sm:text-base"}`}>
             {profile.summary}
@@ -116,10 +117,10 @@ const projects = (API_DATA["/projects"] as { data: CvProject[] }).data;
               github.com/{profile.github}
             </a>
             <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-black underline underline-offset-2">
-              linkedin.com/in/bayuerich
+              {profile.linkedin.replace(/^https?:\/\//, "")}
             </a>
             <Link href="/" className="hover:text-black underline underline-offset-2">
-              bayue.my.id (API Console)
+              {siteName} (API Console)
             </Link>
           </div>
         </header>

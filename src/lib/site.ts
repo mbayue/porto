@@ -5,3 +5,6 @@ export const siteUrl = (
 
 /** Public API/site version, rendered by the console and the API root. */
 export const siteVersion = "v2.2.0";
+
+/** Brand name used in headers and metadata. */
+export const siteName = "bayue.my.id";
