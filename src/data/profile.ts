@@ -3,17 +3,29 @@ export const profile = {
   shortName: "Bayu Erich",
   role: "Backend Engineer",
   location: "Jakarta, Indonesia",
-  email: "bayu.erich@gmail.com",
+  address: {
+    locality: "Jakarta",
+    region: "DKI Jakarta",
+    country: "ID",
+  },
+  email: "contact@bayue.my.id",
   linkedin: "https://www.linkedin.com/in/bayuerich/",
   github: "mbayue",
   tagline: "Backend engineer focused on APIs, database optimization, and server reliability.",
-  summary: "Backend engineer based in Jakarta, Indonesia. I build REST APIs, tune database queries, deploy Linux servers, and write developer utilities in TypeScript, Go, and PostgreSQL. Previously led backend engineering at Orderfaz.",
+  summary:
+    "Backend engineer based in Jakarta, Indonesia. I build REST APIs, tune database queries, deploy Linux servers, and write developer utilities in TypeScript, Go, and PostgreSQL. Previously led backend engineering at Orderfaz.",
+  headline: "Building reliable APIs and backend systems.",
+  intro: "I build APIs, write SQL, and deploy services on Linux.",
+  availableFor: [
+    "backend engineering roles",
+    "freelance projects",
+    "technical conversations",
+  ],
+  focus: ["REST API design", "Query optimization", "Linux server deployment"],
   skills: {
-    languages: ["JavaScript", "TypeScript", "Go", "Python"],
-    backend: ["Node.js", "NestJS", "REST APIs"],
-    database: ["PostgreSQL", "MongoDB", "MySQL", "Redis"],
-    cloud: ["AWS", "GCP"],
-    devops: ["Docker", "CI/CD", "Server Maintenance"],
+    backend: ["Node.js", "TypeScript", "Go", "Python", "NestJS", "REST APIs"],
+    databases: ["PostgreSQL", "MongoDB", "MySQL", "Redis"],
+    cloud_operations: ["AWS", "GCP", "Docker", "CI/CD", "Server Maintenance"],
   },
   languages: [
     { name: "Bahasa Indonesia", level: "Native" },
@@ -66,27 +78,63 @@ export const profile = {
       ],
     },
   ],
-  featuredProjects: [
-    "macro",
-    "gitSdm",
-    "pia-scrap",
-    "waka-pi",
-    "sketchbook_",
-    "novelpia-reader",
-    "pixeldrain-bypasser",
+  projects: [
+    {
+      name: "macro",
+      category: "platform",
+      description:
+        "Load-testing platform that turns a plain-language traffic description into a safe, measured capacity report with k6 sandboxes.",
+      tags: ["TypeScript", "Bun", "k6", "gVisor"],
+      url: "https://macro.my.id",
+    },
+    {
+      name: "gitSdm",
+      category: "web app",
+      description:
+        "Interactive visualizer for repository structure, dependencies, and file connections.",
+      tags: ["React", "Vite", "Bun", "AI"],
+      url: "https://gsdm.site",
+    },
+    {
+      name: "pia-scrap",
+      category: "tool",
+      stars: 16,
+      description:
+        "Python scraper that extracts web novel chapters into clean EPUB files.",
+      tags: ["Python", "Beautiful Soup", "EPUB"],
+      url: "https://github.com/mbayue/pia-scrap",
+    },
+    {
+      name: "waka-pi",
+      category: "tool",
+      description:
+        "WakaTime plugin for the Pi and Oh-My-Pi coding agents, reporting coding activity automatically.",
+      tags: ["TypeScript", "WakaTime", "Pi"],
+      url: "https://github.com/mbayue/waka-pi",
+    },
+    {
+      name: "sketchbook_",
+      category: "web app",
+      description:
+        "Single-page art gallery showcasing sketches and finished illustrations.",
+      tags: ["React", "Vite", "Tailwind CSS"],
+      url: "https://sketch.my.id",
+    },
+    {
+      name: "novelpia-reader",
+      category: "desktop app",
+      description:
+        "Desktop reader and offline downloader for Novelpia with background batch exports.",
+      tags: ["Rust", "Tauri", "React"],
+      url: "https://github.com/mbayue/novelpia-reader",
+    },
+    {
+      name: "pixeldrain-bypasser",
+      category: "tool",
+      description:
+        "Batch downloader script with resumable file downloads and status checks.",
+      tags: ["PowerShell", "aria2c"],
+      url: "https://github.com/mbayue/pixeldrain-bypasser",
+    },
   ],
-  metrics: [
-    { value: "3+ yrs", label: "production backend" },
-    { value: "40+ repos", label: "shipped and maintained" },
-    { value: "TypeScript", label: "daily drivers" },
-  ],
-  impacts: {
-    macro: "Traffic descriptions become measured capacity reports in a sandboxed runner.",
-    gitSdm: "Map any repo structure in seconds instead of folder-hunting.",
-    "pia-scrap": "Web content to clean EPUB reading list in one command.",
-    "waka-pi": "WakaTime tracking for Pi and Oh-My-Pi agent sessions.",
-    "sketchbook_": "One-page art timelapse gallery, live in production.",
-    "novelpia-reader": "Offline Novelpia library with background downloads.",
-    "pixeldrain-bypasser": "Resumable batch downloads with skip-if-done.",
-  },
 };

@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import { profile } from "@/data/profile";
 
 export const metadata: Metadata = {
-  title: "Bayu Erich — Curriculum Vitae",
+  title: `${profile.shortName} — Curriculum Vitae`,
   alternates: {
     canonical: "/cv",
   },
   openGraph: {
-    title: "Bayu Erich — Curriculum Vitae",
-    description: "Printable CV for Bayu Erich, backend engineer in Jakarta, Indonesia.",
+    title: `${profile.shortName} — Curriculum Vitae`,
+    description: `Printable CV for ${profile.shortName}, ${profile.role} in ${profile.location}.`,
     url: "/cv",
     siteName: "bayue.my.id",
     type: "website",
@@ -16,14 +17,14 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Bayu Erich — Backend Engineer",
+        alt: `${profile.shortName} — ${profile.role}`,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Bayu Erich — Curriculum Vitae",
-    description: "Printable CV for Bayu Erich, backend engineer in Jakarta, Indonesia.",
+    title: `${profile.shortName} — Curriculum Vitae`,
+    description: `Printable CV for ${profile.shortName}, ${profile.role} in ${profile.location}.`,
     images: ["/og-image.png"],
   },
 };

@@ -14,7 +14,8 @@ import {
   Code2
 } from "lucide-react";
 import { API_DATA, ROUTES } from "@/data/apiData";
-import { siteUrl } from "@/lib/site";
+import { siteUrl, siteVersion } from "@/lib/site";
+import { profile } from "@/data/profile";
 
 type JsonValue =
   | string
@@ -278,7 +279,7 @@ export default function ApiConsolePage() {
               <span translate="no">bayue.my.id</span>
             </Link>
             <span className="text-xs text-[#b0b0b0] border border-[#222222] px-2 py-0.5">
-              v2.2.0
+              {siteVersion}
             </span>
           </div>
 
@@ -316,7 +317,7 @@ export default function ApiConsolePage() {
           </h1>
 
           <p className="mt-5 text-[#b8b8b8] text-[15px] sm:text-base max-w-2xl leading-relaxed">
-            I’m <b className="text-white font-medium">Bayu Erich</b>, a backend engineer based in Jakarta, Indonesia. I build APIs, optimize database queries, and deploy production services on Linux. This portfolio runs as a queryable API console.
+            I’m <b className="text-white font-medium">{profile.shortName}</b>, a {profile.role.toLowerCase()} based in {profile.location}. I build APIs, optimize database queries, and deploy production services on Linux. This portfolio runs as a queryable API console.
           </p>
 
           <div className="mt-7 flex flex-wrap gap-2.5">
@@ -343,7 +344,7 @@ export default function ApiConsolePage() {
             </button>
 
             <a
-              href="mailto:bayu.erich@gmail.com"
+              href={`mailto:${profile.email}`}
               className="px-4 py-2 border border-[#222222] text-[#b8b8b8] hover:text-white hover:border-white transition-colors text-[13px] inline-flex items-center gap-1.5"
             >
               <Mail className="w-3.5 h-3.5" aria-hidden="true" />
@@ -507,7 +508,7 @@ export default function ApiConsolePage() {
                             action: "Prefilled email draft"
                           };
                           setMsgResponse(payload);
-                          const mailto = `mailto:bayu.erich@gmail.com?subject=${encodeURIComponent(
+                          const mailto = `mailto:${profile.email}?subject=${encodeURIComponent(
                             "Inquiry from " + (msgEmail || "Portfolio Visitor")
                           )}&body=${encodeURIComponent(msgBody)}`;
                           window.location.href = mailto;
@@ -579,7 +580,7 @@ export default function ApiConsolePage() {
                     {currentPath === "/projects" ? (
                       <div className="space-y-3">
                         <div className="text-[13px] text-[#a8a8a8] pb-2 border-b border-[#222222]">
-                          7 shipped engineering projects
+                          {profile.projects.length} shipped engineering projects
                         </div>
                         {(responseData as { data?: ProjectRow[] }).data?.map((p) => (
                           <div key={p.name} className="p-3 border border-[#222222] bg-[#0f0f0f]">
@@ -698,7 +699,7 @@ export default function ApiConsolePage() {
                 <div className="mt-6 pt-4 border-t border-[#181818] flex flex-wrap gap-2">
                   {currentPath === "/projects" && (
                     <a
-                      href="https://github.com/mbayue?tab=repositories"
+                      href={`https://github.com/${profile.github}?tab=repositories`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="px-3 py-1.5 border border-[#333333] text-white hover:border-white text-xs inline-flex items-center gap-1.5 transition-colors"
@@ -720,20 +721,20 @@ export default function ApiConsolePage() {
 
                   {currentPath === "/github" && (
                     <a
-                      href="https://github.com/mbayue"
+                      href={`https://github.com/${profile.github}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="px-3 py-1.5 border border-[#333333] text-white hover:border-white text-xs inline-flex items-center gap-1.5 transition-colors"
                     >
                       <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                      <span>Open github.com/mbayue</span>
+                      <span>Open github.com/{profile.github}</span>
                     </a>
                   )}
 
                   {currentPath === "/contact" && (
                     <div className="flex flex-wrap gap-2">
                       <a
-                        href="mailto:bayu.erich@gmail.com"
+                        href={`mailto:${profile.email}`}
                         className="px-3 py-1.5 bg-white text-black text-xs font-medium hover:bg-[#e0e0e0] inline-flex items-center gap-1.5 transition-colors"
                       >
                         <Mail className="w-3 h-3" aria-hidden="true" />
@@ -742,7 +743,7 @@ export default function ApiConsolePage() {
                       <button
                         type="button"
                         onClick={async () => {
-                          await navigator.clipboard.writeText("bayu.erich@gmail.com");
+                          await navigator.clipboard.writeText(profile.email);
                           setCopiedEmail(true);
                           setTimeout(() => setCopiedEmail(false), 1500);
                         }}
@@ -752,7 +753,7 @@ export default function ApiConsolePage() {
                         <span aria-live="polite">{copiedEmail ? "Copied" : "Copy email address"}</span>
                       </button>
                       <a
-                        href="https://github.com/mbayue"
+                        href={`https://github.com/${profile.github}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="px-3 py-1.5 border border-[#333333] text-white hover:border-white text-xs inline-flex items-center gap-1.5 transition-colors"
@@ -761,7 +762,7 @@ export default function ApiConsolePage() {
                         <span>GitHub</span>
                       </a>
                       <a
-                        href="https://www.linkedin.com/in/bayuerich/"
+                        href={profile.linkedin}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="px-3 py-1.5 border border-[#333333] text-white hover:border-white text-xs inline-flex items-center gap-1.5 transition-colors"
@@ -810,7 +811,7 @@ export default function ApiConsolePage() {
                 <span>GET /projects</span>
               </div>
               <p className="mt-2 text-[13px] text-[#a8a8a8] leading-relaxed">
-                Seven shipped tools and web applications with source repositories, stars, and technology stacks.
+                {profile.projects.length} shipped tools and web applications with source repositories, stars, and technology stacks.
               </p>
             </a>
 
@@ -855,7 +856,7 @@ export default function ApiConsolePage() {
               rel="noopener noreferrer"
               className="py-1 hover:text-white transition-colors inline-flex items-center min-h-[36px]"
             >
-              github.com/mbayue
+              github.com/{profile.github}
             </a>
             <a
               href="https://www.linkedin.com/in/bayuerich/"
@@ -863,20 +864,20 @@ export default function ApiConsolePage() {
               rel="noopener noreferrer"
               className="py-1 hover:text-white transition-colors inline-flex items-center min-h-[36px]"
             >
-              linkedin.com/in/bayuerich
+              {profile.linkedin.replace(/^https?:\/\//, "")}
             </a>
             <a
-              href="mailto:bayu.erich@gmail.com"
+              href={`mailto:${profile.email}`}
               className="py-1 hover:text-white transition-colors inline-flex items-center min-h-[36px]"
             >
-              bayu.erich@gmail.com
+              {profile.email}
             </a>
           </div>
         </section>
 
         {/* Footer */}
         <footer className="py-8 border-t border-[#181818] flex flex-wrap items-center justify-between gap-4 text-sm text-[#a8a8a8]">
-          <p>© {new Intl.DateTimeFormat(undefined, { year: "numeric" }).format(new Date())} Bayu Erich. Built in Indonesia.</p>
+          <p>© {new Intl.DateTimeFormat(undefined, { year: "numeric" }).format(new Date())} {profile.shortName}. Built in Indonesia.</p>
           <div className="flex items-center gap-6">
             <Link href="/cv" className="py-1 hover:text-white transition-colors underline underline-offset-2 inline-flex items-center min-h-[36px]">
               Printable CV (/cv)

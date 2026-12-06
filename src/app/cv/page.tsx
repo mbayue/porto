@@ -116,7 +116,7 @@ const projects = (API_DATA["/projects"] as { data: CvProject[] }).data;
                 <div>
                   <span className="inline-block bg-black text-white px-1.5 py-0.5 text-[11px] mb-1">Backend</span>
                   <div className="flex flex-wrap gap-1">
-                    {profile.skills.backend.concat(profile.skills.languages).slice(0, 6).map((item) => (
+                    {profile.skills.backend.map((item) => (
                       <span key={item} className="bg-neutral-100 border border-[#e2e3e1] px-1.5 py-0.5 text-xs text-[#33383f]">
                         {item}
                       </span>
@@ -126,7 +126,7 @@ const projects = (API_DATA["/projects"] as { data: CvProject[] }).data;
                 <div>
                   <span className="inline-block bg-black text-white px-1.5 py-0.5 text-[11px] mb-1">Databases</span>
                   <div className="flex flex-wrap gap-1">
-                    {profile.skills.database.map((item) => (
+                    {profile.skills.databases.map((item) => (
                       <span key={item} className="bg-neutral-100 border border-[#e2e3e1] px-1.5 py-0.5 text-xs text-[#33383f]">
                         {item}
                       </span>
@@ -136,7 +136,7 @@ const projects = (API_DATA["/projects"] as { data: CvProject[] }).data;
                 <div>
                   <span className="inline-block bg-black text-white px-1.5 py-0.5 text-[11px] mb-1">Cloud & DevOps</span>
                   <div className="flex flex-wrap gap-1">
-                    {profile.skills.cloud.concat(profile.skills.devops).map((item) => (
+                    {profile.skills.cloud_operations.map((item) => (
                       <span key={item} className="bg-neutral-100 border border-[#e2e3e1] px-1.5 py-0.5 text-xs text-[#33383f]">
                         {item}
                       </span>
