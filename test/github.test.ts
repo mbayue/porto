@@ -108,11 +108,10 @@ describe("CV figures", () => {
     expect(projects.find((p) => p.name === "pia-scrap")?.stars).toBe(20);
   });
 
-  test("use the saved snapshot when any GitHub request fails", async () => {
+  test("fail instead of returning partial figures, so the last good page is kept", async () => {
     mockGithub({ [userPath]: user });
-    expect(await getCvData()).toEqual({
-      github: API_DATA["/github"] as never,
-      projects: profile.projects,
-    });
+    await expect(getCvData()).rejects.toThrow("GitHub 404");
+    mockGithub({ [reposPath]: [repo("kubik", "TypeScript", 1)] });
+    await expect(getCvData()).rejects.toThrow("GitHub 404");
   });
 });

@@ -267,7 +267,7 @@ export default function CvDocument({
                           {proj.category}
                         </span>
                       </div>
-                      {proj.stars && (
+                      {!!proj.stars && (
                         <span className="font-mono text-xs text-[#4a5058]">
                           ★ {proj.stars} stars
                         </span>

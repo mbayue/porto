@@ -383,8 +383,16 @@ function languageShares(repos: GithubRepo[]): Record<string, number> {
   );
 }
 
-/** Current GitHub figures for the CV, or the saved snapshot when GitHub can't be reached. */
-export async function getCvData(): Promise<{ github: PublicWork; projects: CvProject[] }> {
+type CvData = { github: PublicWork; projects: CvProject[] };
+
+/** The figures saved in the repository, for when GitHub has never been reached. */
+export const savedCvData: CvData = {
+  github: API_DATA["/github"] as PublicWork,
+  projects: profile.projects,
+};
+
+/** Current GitHub figures for the CV. Throws when GitHub can't be reached. */
+export async function getCvData(): Promise<CvData> {
   const token = (process.env.GITHUB_PAT || process.env.GITHUB_TOKEN)?.trim();
   const username = process.env.GITHUB_USERNAME || profile.github;
   const headers: Record<string, string> = {
@@ -393,36 +401,32 @@ export async function getCvData(): Promise<{ github: PublicWork; projects: CvPro
     ...(token && { Authorization: `Bearer ${token}` }),
   };
 
-  try {
-    const [userRes, repos] = await Promise.all([
-      fetch(`https://api.github.com/users/${username}`, {
-        headers,
-        signal: AbortSignal.timeout(5000),
-        next: { revalidate: 3600 },
-      }),
-      getPublicRepos(username, headers),
-    ]);
-    if (!userRes.ok) throw new Error(`GitHub ${userRes.status}`);
-    const user = await userRes.json();
+  const [userRes, repos] = await Promise.all([
+    fetch(`https://api.github.com/users/${username}`, {
+      headers,
+      signal: AbortSignal.timeout(5000),
+      next: { revalidate: 3600 },
+    }),
+    getPublicRepos(username, headers),
+  ]);
+  if (!userRes.ok) throw new Error(`GitHub ${userRes.status}`);
+  const user = await userRes.json();
 
-    const originals = repos.filter((repo) => !repo.fork);
-    const starsByUrl = new Map(
-      repos.map((repo) => [`https://github.com/${repo.full_name}`, repo.stargazers_count])
-    );
-    return {
-      github: {
-        public_repositories: repos.length,
-        original_projects: originals.length,
-        repository_stars: originals.reduce((sum, repo) => sum + repo.stargazers_count, 0),
-        followers: user.followers,
-        languages: languageShares(originals),
-      },
-      projects: profile.projects.map((project) => {
-        const stars = starsByUrl.get(project.url);
-        return stars === undefined ? project : { ...project, stars };
-      }),
-    };
-  } catch {
-    return { github: API_DATA["/github"] as PublicWork, projects: profile.projects };
-  }
+  const originals = repos.filter((repo) => !repo.fork);
+  const starsByUrl = new Map(
+    repos.map((repo) => [`https://github.com/${repo.full_name}`, repo.stargazers_count])
+  );
+  return {
+    github: {
+      public_repositories: repos.length,
+      original_projects: originals.length,
+      repository_stars: originals.reduce((sum, repo) => sum + repo.stargazers_count, 0),
+      followers: user.followers,
+      languages: languageShares(originals),
+    },
+    projects: profile.projects.map((project) => {
+      const stars = starsByUrl.get(project.url);
+      return stars === undefined ? project : { ...project, stars };
+    }),
+  };
 }
