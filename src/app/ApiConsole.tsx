@@ -63,6 +63,12 @@ interface JsonNodeProps {
   depth?: number;
 }
 
+function scrollToConsole() {
+  document
+    .getElementById("console")
+    ?.scrollIntoView({ behavior: preferredScrollBehavior(), block: "start" });
+}
+
 function JsonTree({ k, val, depth = 0 }: JsonNodeProps) {
   const [collapsed, setCollapsed] = useState(false);
   const isArr = Array.isArray(val);
@@ -146,7 +152,14 @@ function JsonTree({ k, val, depth = 0 }: JsonNodeProps) {
   );
 }
 
-export default function ApiConsole({ posts }: { posts: PostSummary[] }) {
+export default function ApiConsole({
+  posts,
+  children,
+}: {
+  posts: PostSummary[];
+  /** Shown between the introduction and the console. */
+  children: React.ReactNode;
+}) {
   const [currentPath, setCurrentPath] = useState<string>("/");
   const [viewMode, setViewMode] = useState<"json" | "rendered">("json");
   const [copiedCurl, setCopiedCurl] = useState(false);
@@ -191,6 +204,7 @@ export default function ApiConsole({ posts }: { posts: PostSummary[] }) {
       const hash = window.location.hash.replace(/^#/, "");
       if (ROUTES.some((route) => route.path === hash)) {
         setCurrentPath(hash);
+        scrollToConsole();
       }
     };
     const syncViewMode = () => {
@@ -283,7 +297,7 @@ export default function ApiConsole({ posts }: { posts: PostSummary[] }) {
 
       <main id="main-content" className="max-w-[1280px] mx-auto px-4 sm:px-8">
         {/* Masthead */}
-        <section className="py-12 sm:py-16 border-b border-[#181818]">
+        <section className="py-12 sm:py-16">
           <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#b0b0b0] mb-5">
             <span className="text-white border border-[#444444] px-1.5 py-0.5">GET</span>
             <span>/</span>
@@ -298,22 +312,25 @@ export default function ApiConsole({ posts }: { posts: PostSummary[] }) {
           </h1>
 
           <p className="mt-5 text-[#b8b8b8] text-[15px] sm:text-base max-w-2xl leading-relaxed">
-            I’m <b className="text-white font-medium">{profile.shortName}</b>, a {profile.role.toLowerCase()} based in {profile.location}. I build APIs, optimize database queries, and deploy production services on Linux. This portfolio runs as a queryable API console.
+            I’m <b className="text-white font-medium">{profile.shortName}</b>, a {profile.role.toLowerCase()} based in {profile.location}. I build APIs, optimize database queries, and deploy production services on Linux. You can also query this portfolio as an API.
           </p>
 
           <div className="mt-7 flex flex-wrap gap-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                document
-                  .getElementById("console")
-                  ?.scrollIntoView({ behavior: preferredScrollBehavior(), block: "start" });
-              }}
+            <a
+              href="#projects"
               className="px-4 py-2 bg-white text-black font-medium text-[13px] hover:bg-[#e0e0e0] transition-colors inline-flex items-center gap-2"
             >
+              <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>See my work</span>
+            </a>
+
+            <a
+              href="#console"
+              className="px-4 py-2 border border-[#222222] text-[#ededed] font-medium text-[13px] hover:border-white transition-colors inline-flex items-center gap-2"
+            >
               <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Explore Endpoints</span>
-            </button>
+              <span>Explore the API</span>
+            </a>
 
             <button
               type="button"
@@ -332,14 +349,18 @@ export default function ApiConsole({ posts }: { posts: PostSummary[] }) {
               <span>Let’s talk</span>
             </a>
           </div>
-
-          <div className="mt-6 text-[13px] text-[#a8a8a8] border-l-2 border-[#2a2a2a] pl-3 max-w-xl">
-            Select an endpoint on the left to inspect raw payloads and schema structures.
-          </div>
         </section>
 
+        {children}
+
         {/* API Console */}
-        <section id="console" className="pt-6 pb-10 sm:pt-8 sm:pb-14 scroll-mt-20">
+        <section id="console" aria-labelledby="console-heading" className="py-10 sm:py-14 border-t border-[#181818]">
+          <h2 id="console-heading" className="text-xl sm:text-2xl font-medium tracking-tight">
+            API console
+          </h2>
+          <p className="mt-2 mb-6 text-[13px] text-[#a8a8a8]">
+            Everything above is also available as JSON. Pick an endpoint to see its response.
+          </p>
           <div className="border border-[#222222] bg-[#0a0a0a] grid grid-cols-1 md:grid-cols-[270px_minmax(0,1fr)] lg:grid-cols-[300px_minmax(0,1fr)]">
             {/* Sidebar Routes */}
             <div className="border-b md:border-b-0 md:border-r border-[#222222] bg-[#080808] flex flex-col">
@@ -803,7 +824,10 @@ export default function ApiConsole({ posts }: { posts: PostSummary[] }) {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <a
               href="#/architecture"
-              onClick={() => selectRoute("/architecture")}
+              onClick={() => {
+                selectRoute("/architecture");
+                scrollToConsole();
+              }}
               className="block p-5 border border-[#1c1c1c] bg-[#080808] hover:border-[#444444] transition-colors group"
             >
               <div className="text-xs text-white font-semibold flex items-center gap-1.5 group-hover:underline">
@@ -817,7 +841,10 @@ export default function ApiConsole({ posts }: { posts: PostSummary[] }) {
 
             <a
               href="#/projects"
-              onClick={() => selectRoute("/projects")}
+              onClick={() => {
+                selectRoute("/projects");
+                scrollToConsole();
+              }}
               className="block p-5 border border-[#1c1c1c] bg-[#080808] hover:border-[#444444] transition-colors group"
             >
               <div className="text-xs text-white font-semibold flex items-center gap-1.5 group-hover:underline">
@@ -831,7 +858,10 @@ export default function ApiConsole({ posts }: { posts: PostSummary[] }) {
 
             <a
               href="#/messages"
-              onClick={() => selectRoute("/messages")}
+              onClick={() => {
+                selectRoute("/messages");
+                scrollToConsole();
+              }}
               className="block p-5 border border-[#1c1c1c] bg-[#080808] hover:border-[#444444] transition-colors group"
             >
               <div className="text-xs text-white font-semibold flex items-center gap-1.5 group-hover:underline">
