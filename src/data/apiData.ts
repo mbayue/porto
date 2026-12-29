@@ -113,39 +113,41 @@ export const API_DATA: Record<string, unknown> = {
     }))
   },
   "/github": {
-    public_repositories: 46,
-    original_projects: 30,
-    repository_stars: 22,
+    public_repositories: 48,
+    original_projects: 31,
+    repository_stars: 25,
     followers: 36,
+    // Share of original public repositories by main language.
     languages: {
-      JavaScript: 60,
-      TypeScript: 30,
-      Python: 5,
-      Rust: 2,
-      CSS: 1,
-      HTML: 0.7
+      JavaScript: 42.9,
+      TypeScript: 35.7,
+      Python: 7.1,
+      Go: 3.6,
+      Java: 3.6,
+      Rust: 3.6,
+      PowerShell: 3.6
     },
-    note: "Public GitHub repositories count.",
+    note: "Snapshot of public GitHub data from 29 Dec 2026. Languages count each original repository once, by its main language.",
     recent_activity: [
       {
-        repo: `${profile.github}/macro`,
-        date: "Dec 5",
-        message: "fix(discover): reject executable URL schemes case-insensitively"
+        repo: `${profile.github}/kubik`,
+        date: "Dec 29",
+        message: "docs(research): add BoxLite and Smol Machines provider research"
       },
       {
-        repo: `${profile.github}/macro`,
-        date: "Dec 5",
-        message: "test(approve): apply mutation substitutions globally"
+        repo: `${profile.github}/kubik`,
+        date: "Dec 28",
+        message: "feat(boat): add boat.dev provider across SDK, Convex, MCP, CLI, Worker and docs"
       },
       {
-        repo: `${profile.github}/macro`,
-        date: "Dec 5",
-        message: "test(compare): strip display formatting globally"
+        repo: `${profile.github}/kubik`,
+        date: "Dec 28",
+        message: "feat(archil): add Archil provider across SDK, Convex, MCP, CLI, Worker and docs"
       },
       {
-        repo: `${profile.github}/macro`,
-        date: "Dec 5",
-        message: "chore(deps): bump nats.go and fiberprometheus"
+        repo: `${profile.github}/kubik`,
+        date: "Dec 27",
+        message: "feat(self-host): add Docker Compose stack, multi-stage Dockerfiles, bootstrap script and unlimited budget mode"
       }
     ]
   },
