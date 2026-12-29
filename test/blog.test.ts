@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { GET as getPostApi } from "@/app/api/blog/[slug]/route";
 import { GET as getRss } from "@/app/rss.xml/route";
 import sitemap from "@/app/sitemap";
-import { getPosts, parsePost } from "@/lib/blog";
+import { getPosts, parsePost, sectionTitles } from "@/lib/blog";
 import { isVideoFile, youtubeId } from "@/lib/media";
 
 const details = "title: Hello\ndescription: A post\ndate: 2026-12-31";
@@ -27,6 +27,11 @@ describe("reading a post", () => {
 
   test("accepts Windows line endings", () => {
     expect(parsePost("hello", `---\n${details}\n---\nText`.replaceAll("\n", "\r\n")).body).toBe("Text");
+  });
+
+  test("lists its section titles as plain text, ignoring code", () => {
+    const body = "## Using `bun`\n\n```md\n## Not a section\n```\n\n### Detail\n\n## The **result**";
+    expect(sectionTitles(parsePost("hello", `---\n${details}\n---\n${body}`))).toEqual(["Using bun", "The result"]);
   });
 
   test("names the file and the problem when details are missing", () => {

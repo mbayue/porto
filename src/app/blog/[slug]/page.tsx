@@ -107,7 +107,7 @@ export default async function PostPage({ params }: Props) {
   };
 
   return (
-    <article>
+    <article className="max-w-[756px] mx-auto">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}

@@ -71,6 +71,12 @@ export function summarize(post: Post): PostSummary {
   return summary;
 }
 
+/** The post's `##` headings as plain text, skipping code blocks. */
+export function sectionTitles(post: Post): string[] {
+  const prose = post.body.replace(/^(```|~~~)[\s\S]*?^\1/gm, "");
+  return [...prose.matchAll(/^## +(.+)$/gm)].map(([, title]) => title.replace(/[`*_]/g, "").trim());
+}
+
 export function formatPostDate(date: string): string {
   return new Date(date).toLocaleDateString("en-US", {
     year: "numeric",
