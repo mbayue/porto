@@ -17,6 +17,8 @@ const securityHeaders = [
       "img-src 'self' data:",
       "font-src 'self' data:",
       "connect-src 'self'",
+      // Embedded videos in blog posts.
+      "frame-src https://www.youtube-nocookie.com",
       "base-uri 'none'",
       "form-action 'self'",
       "frame-ancestors 'none'",

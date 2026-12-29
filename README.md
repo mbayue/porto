@@ -119,7 +119,19 @@ tags: [typescript, postgres]
 Post text in Markdown. Start headings at `##`.
 ```
 
-Put images in `public/blog/my-post/` and link them as `/blog/my-post/image.webp`. If the post was published somewhere else first, add `canonical: https://...` so search engines treat that copy as the original.
+Images, links, tables, code blocks and video all work:
+
+```markdown
+![What the image shows](/blog/my-post/image.webp)
+
+![What the video shows](/blog/my-post/demo.mp4)
+
+https://youtu.be/VIDEO_ID
+```
+
+Put image and video files in `public/blog/my-post/`; files on other sites are blocked by the security policy. A YouTube address on its own line becomes a player. Upload longer videos to YouTube to keep the repository small.
+
+If the post was published somewhere else first, add `canonical: https://...` so search engines treat that copy as the original.
 
 ## Docker
 

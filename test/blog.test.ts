@@ -5,6 +5,7 @@ import { GET as getPostApi } from "@/app/api/blog/[slug]/route";
 import { GET as getRss } from "@/app/rss.xml/route";
 import sitemap from "@/app/sitemap";
 import { getPosts, parsePost } from "@/lib/blog";
+import { isVideoFile, youtubeId } from "@/lib/media";
 
 const details = "title: Hello\ndescription: A post\ndate: 2026-12-31";
 const callApi = (slug: string) =>
@@ -34,6 +35,35 @@ describe("reading a post", () => {
     expect(() => parsePost("hello", `---\n${details.replace("2026-12-31", "2026-13-45")}\n---\nText`)).toThrow(
       "needs a date"
     );
+  });
+});
+
+describe("video", () => {
+  test("recognises the usual YouTube addresses", () => {
+    for (const url of [
+      "https://youtu.be/z1wPeOaswhY",
+      "https://youtu.be/z1wPeOaswhY?t=30",
+      "https://www.youtube.com/watch?v=z1wPeOaswhY&t=30s",
+      "https://youtube.com/shorts/z1wPeOaswhY",
+    ]) {
+      expect(youtubeId(url)).toBe("z1wPeOaswhY");
+    }
+  });
+
+  test("leaves other links alone", () => {
+    for (const url of [
+      "https://www.youtube.com/@someone",
+      "https://example.com/watch?v=z1wPeOaswhY",
+      "https://youtu.be/bad",
+      "/blog",
+    ]) {
+      expect(youtubeId(url)).toBeNull();
+    }
+  });
+
+  test("tells video files from images", () => {
+    expect(isVideoFile("/blog/post/demo.mp4")).toBe(true);
+    expect(isVideoFile("/blog/post/demo.webp")).toBe(false);
   });
 });
 

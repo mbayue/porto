@@ -153,9 +153,14 @@ body {
   overflow-wrap: normal;
   font-variant-ligatures: none;
 }
-.post-body img {
+.post-body :is(img, video) {
   width: 100%;
   height: auto;
+  border: 1px solid #222222;
+}
+.post-body iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
   border: 1px solid #222222;
 }
 .post-body table {

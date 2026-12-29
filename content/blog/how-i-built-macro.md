@@ -74,4 +74,6 @@ You can try it directly without signing in (using the Demo Target or the 5-check
 
 - **Live app:** [https://macro.my.id](https://macro.my.id)
 - **GitHub (MIT + `.kiro/` specs):** [https://github.com/mbayue/macro](https://github.com/mbayue/macro)
-- **Demo video (2m 33s):** [https://youtu.be/z1wPeOaswhY](https://youtu.be/z1wPeOaswhY)
+- **Demo video (2m 33s):**
+
+https://youtu.be/z1wPeOaswhY

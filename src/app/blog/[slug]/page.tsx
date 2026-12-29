@@ -6,6 +6,7 @@ import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import { profile } from "@/data/profile";
 import { getPost, getPosts } from "@/lib/blog";
+import { isVideoFile, youtubeId } from "@/lib/media";
 import { siteName, siteUrl } from "@/lib/site";
 import { PostMeta } from "../PostMeta";
 
@@ -44,6 +45,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const components: Components = {
+  // A paragraph that is only a YouTube address becomes a player.
+  p: ({ node, children, ...props }) => {
+    const only = node?.children.length === 1 ? node.children[0] : undefined;
+    if (only?.type === "element" && only.tagName === "a") {
+      const href = String(only.properties.href);
+      const label = only.children[0];
+      const id = label?.type === "text" && label.value === href ? youtubeId(href) : null;
+      if (id) {
+        return (
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${id}`}
+            title="YouTube video player"
+            loading="lazy"
+            allow="encrypted-media; picture-in-picture; fullscreen"
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+        );
+      }
+    }
+    return <p {...props}>{children}</p>;
+  },
   a: ({ node: _node, href = "", children, ...props }) => {
     const external = /^https?:/.test(href) && !href.startsWith(siteUrl);
     return (
@@ -54,10 +76,13 @@ const components: Components = {
   },
   // Lets keyboard users scroll code that is wider than the page.
   pre: ({ node: _node, ...props }) => <pre tabIndex={0} {...props} />,
-  img: ({ node: _node, alt = "", ...props }) => (
-    // eslint-disable-next-line @next/next/no-img-element -- post images are already sized WebP files
-    <img alt={alt} loading="lazy" decoding="async" {...props} />
-  ),
+  img: ({ node: _node, alt = "", src, ...props }) =>
+    typeof src === "string" && isVideoFile(src) ? (
+      <video src={src} aria-label={alt} controls playsInline preload="metadata" />
+    ) : (
+      // eslint-disable-next-line @next/next/no-img-element -- post images are already sized WebP files
+      <img src={src} alt={alt} loading="lazy" decoding="async" {...props} />
+    ),
   table: ({ node: _node, ...props }) => (
     <div className="overflow-x-auto">
       <table {...props} />
