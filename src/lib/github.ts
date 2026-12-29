@@ -1,3 +1,4 @@
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { API_DATA } from "@/data/apiData";
 import { profile } from "@/data/profile";
 
@@ -343,7 +344,16 @@ export type PublicWork = {
   languages: Record<string, number>;
 };
 
-export type CvProject = (typeof profile.projects)[number];
+export type CvProject = {
+  name: string;
+  category: string;
+  description: string;
+  tags: string[];
+  url: string;
+  stars?: number;
+  /** Slug of the blog post about the project. */
+  post?: string;
+};
 
 type GithubRepo = {
   full_name: string;
@@ -383,10 +393,10 @@ function languageShares(repos: GithubRepo[]): Record<string, number> {
   );
 }
 
-type CvData = { github: PublicWork; projects: CvProject[] };
+export type CvData = { github: PublicWork; projects: CvProject[] };
 
 /** The figures saved in the repository, for when GitHub has never been reached. */
-export const savedCvData: CvData = {
+const savedCvData: CvData = {
   github: API_DATA["/github"] as PublicWork,
   projects: profile.projects,
 };
@@ -424,9 +434,23 @@ export async function getCvData(): Promise<CvData> {
       followers: user.followers,
       languages: languageShares(originals),
     },
-    projects: profile.projects.map((project) => {
+    projects: profile.projects.map((project): CvProject => {
       const stars = starsByUrl.get(project.url);
       return stars === undefined ? project : { ...project, stars };
     }),
   };
+}
+
+/** `getCvData` for hourly-refreshed pages, using the saved figures only when no live page exists. */
+export async function loadCvData(): Promise<CvData> {
+  try {
+    return await getCvData();
+  } catch (error) {
+    // A failed refresh must throw, so Next.js keeps serving the last good page.
+    const refreshing =
+      process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD;
+    if (refreshing) throw error;
+    console.warn("Using the saved GitHub figures.", error);
+    return savedCvData;
+  }
 }

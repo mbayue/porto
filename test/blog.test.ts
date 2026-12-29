@@ -7,6 +7,7 @@ import Markdown from "react-markdown";
 import { GET as getPostApi } from "@/app/api/blog/[slug]/route";
 import { GET as getRss } from "@/app/rss.xml/route";
 import sitemap from "@/app/sitemap";
+import { profile } from "@/data/profile";
 import { getPosts, parsePost, postSections } from "@/lib/blog";
 import { publicImageSize, readImageSize } from "@/lib/imageSize";
 import { rehypePlugins, remarkPlugins } from "@/lib/markdown";
@@ -192,6 +193,13 @@ describe("published posts", () => {
         expect(src).toStartWith("/");
         expect(existsSync(join("public", src))).toBe(true);
       }
+    }
+  });
+
+  test("linked from projects exist", () => {
+    const slugs = posts.map((post) => post.slug);
+    for (const project of profile.projects) {
+      if (project.post) expect(slugs).toContain(project.post);
     }
   });
 

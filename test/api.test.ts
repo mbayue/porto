@@ -43,6 +43,9 @@ describe("public API", () => {
     expect(body.data).toHaveLength(profile.projects.length);
     expect(body.data.find((p: { name: string }) => p.name === "pia-scrap").stars).toBe(99);
     expect(body._meta).toMatchObject({ status: "partial", resolved_stars: 1 });
+    // The homepage's link to a project's blog post is not part of the API.
+    expect(profile.projects.some((p) => "post" in p)).toBe(true);
+    for (const project of body.data) expect(project).not.toHaveProperty("post");
   });
 
   test("unknown paths return 404 and wrong methods return 405", async () => {

@@ -115,6 +115,7 @@ export const profile = {
         "Load-testing platform that turns a plain-language traffic description into a safe, measured capacity report with k6 sandboxes.",
       tags: ["TypeScript", "Bun", "k6", "gVisor"],
       url: "https://macro.my.id",
+      post: "how-i-built-macro",
     },
     {
       name: "gitg",
