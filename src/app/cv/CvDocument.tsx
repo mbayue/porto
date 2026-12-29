@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Printer, Minimize2, ExternalLink } from "lucide-react";
 import { profile } from "@/data/profile";
 import type { CvProject, PublicWork } from "@/lib/github";
+import { replaceUrl } from "@/lib/history";
 import { displayUrl, siteName } from "@/lib/site";
 
 export default function CvDocument({
@@ -38,7 +39,7 @@ export default function CvDocument({
     } else {
       url.searchParams.delete("compact");
     }
-    window.history.replaceState(null, "", url.toString());
+    replaceUrl(url);
   };
 
   return (

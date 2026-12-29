@@ -13,6 +13,7 @@ import {
   Code2
 } from "lucide-react";
 import { API_DATA, ROUTES } from "@/data/apiData";
+import { pushUrl, replaceUrl } from "@/lib/history";
 import { preferredScrollBehavior } from "@/lib/scroll";
 import { siteUrl } from "@/lib/site";
 import SiteFooter, { SocialLinks } from "./SiteFooter";
@@ -61,6 +62,18 @@ interface JsonNodeProps {
   k: string | null;
   val: JsonValue;
   depth?: number;
+}
+
+// Set once this document has decided whether to scroll, so client-side
+// navigation back to the homepage never scrolls again.
+let arrivalHandled = false;
+
+/** True only the first time, and only for a new visit rather than a reload or Back/Forward. */
+function shouldScrollOnArrival(): boolean {
+  if (arrivalHandled) return false;
+  arrivalHandled = true;
+  const [entry] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+  return !entry || entry.type === "navigate";
 }
 
 function scrollToConsole() {
@@ -200,12 +213,16 @@ export default function ApiConsole({
 
   // Sync with window.location.hash and ?view= after mount (avoids hydration mismatch).
   useEffect(() => {
-    const handleHash = () => {
+    const routeInHash = () => {
       const hash = window.location.hash.replace(/^#/, "");
-      if (ROUTES.some((route) => route.path === hash)) {
-        setCurrentPath(hash);
-        scrollToConsole();
-      }
+      return ROUTES.some((route) => route.path === hash) ? hash : null;
+    };
+    // Back, Forward and returning from another page keep their scroll position;
+    // only a fresh visit to a link such as /#/projects jumps to the console.
+    if (routeInHash() && shouldScrollOnArrival()) scrollToConsole();
+    const handleHash = () => {
+      const route = routeInHash();
+      if (route) setCurrentPath(route);
     };
     const syncViewMode = () => {
       const v = new URLSearchParams(window.location.search).get("view");
@@ -226,7 +243,7 @@ export default function ApiConsole({
     } else {
       url.searchParams.delete("view");
     }
-    window.history.replaceState(null, "", url.toString());
+    replaceUrl(url);
   }, [viewMode]);
 
   // Warn before leaving with an unsent message in the form
@@ -239,7 +256,7 @@ export default function ApiConsole({
 
   const selectRoute = (path: string) => {
     setCurrentPath(path);
-    window.history.pushState(null, "", `#${path}`);
+    pushUrl(`#${path}`);
   };
 
   const currentRouteData = ROUTES.find((r) => r.path === currentPath) || {

@@ -11,6 +11,17 @@ const headingClass = "text-xl sm:text-2xl font-medium tracking-tight";
 const moreClass =
   "inline-flex items-center gap-1.5 text-[13px] text-[#b8b8b8] underline underline-offset-4 hover:text-white";
 
+/** "★ 17 · ", read by screen readers as "17 GitHub stars". */
+function Stars({ count }: { count?: number }) {
+  if (!count) return null;
+  return (
+    <>
+      <span aria-hidden="true">★ {count} · </span>
+      <span className="sr-only">{count} GitHub stars, </span>
+    </>
+  );
+}
+
 function ProjectCard({ project }: { project: CvProject }) {
   return (
     <li className="flex flex-col p-5 border border-[#222222] bg-[#0a0a0a]">
@@ -27,7 +38,7 @@ function ProjectCard({ project }: { project: CvProject }) {
           </a>
         </h3>
         <span className="text-[11px] text-[#a0a0a0] whitespace-nowrap">
-          {!!project.stars && <span aria-label={`${project.stars} GitHub stars`}>★ {project.stars} · </span>}
+          <Stars count={project.stars} />
           {project.category}
         </span>
       </div>
@@ -81,7 +92,7 @@ export default function WorkOverview({
               </h3>
               <p className="text-[#b0b0b0] leading-relaxed">{project.description}</p>
               <span className="text-[11px] leading-5 text-[#a0a0a0]">
-                {!!project.stars && <span aria-label={`${project.stars} GitHub stars`}>★ {project.stars} · </span>}
+                <Stars count={project.stars} />
                 {project.category}
               </span>
             </li>
@@ -117,29 +128,31 @@ export default function WorkOverview({
         </ol>
       </section>
 
-      <section id="writing" aria-labelledby="writing-heading" className={sectionClass}>
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 id="writing-heading" className={headingClass}>
-            Latest posts
-          </h2>
-          <Link href="/blog" className={moreClass}>
-            All posts
-          </Link>
-        </div>
-        <ul className="mt-6 grid gap-4 md:grid-cols-2">
-          {posts.slice(0, 2).map((post) => (
-            <li key={post.slug} className="p-5 border border-[#222222] bg-[#0a0a0a]">
-              <h3 className="font-semibold leading-snug text-white">
-                <Link href={`/blog/${post.slug}`} className="hover:underline underline-offset-4">
-                  {post.title}
-                </Link>
-              </h3>
-              <p className="mt-2 mb-4 text-[13px] text-[#b0b0b0] leading-relaxed">{post.description}</p>
-              <PostMeta post={post} />
-            </li>
-          ))}
-        </ul>
-      </section>
+      {posts.length > 0 && (
+        <section id="writing" aria-labelledby="writing-heading" className={sectionClass}>
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 id="writing-heading" className={headingClass}>
+              Latest posts
+            </h2>
+            <Link href="/blog" className={moreClass}>
+              All posts
+            </Link>
+          </div>
+          <ul className="mt-6 grid gap-4 md:grid-cols-2">
+            {posts.slice(0, 2).map((post) => (
+              <li key={post.slug} className="p-5 border border-[#222222] bg-[#0a0a0a]">
+                <h3 className="font-semibold leading-snug text-white">
+                  <Link href={`/blog/${post.slug}`} className="hover:underline underline-offset-4">
+                    {post.title}
+                  </Link>
+                </h3>
+                <p className="mt-2 mb-4 text-[13px] text-[#b0b0b0] leading-relaxed">{post.description}</p>
+                <PostMeta post={post} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </>
   );
 }

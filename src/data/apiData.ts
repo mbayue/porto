@@ -83,7 +83,8 @@ export const API_DATA: Record<string, unknown> = {
   },
   "/projects": {
     total: profile.projects.length,
-    data: profile.projects
+    // `post` only links a project to its write-up on the homepage.
+    data: profile.projects.map(({ post: _post, ...project }) => project)
   },
   "/stack": {
     backend: {
