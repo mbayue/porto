@@ -14,6 +14,7 @@ export const ROUTES: ApiRoute[] = [
   { path: "/projects", method: "GET", desc: `${profile.projects.length} shipped engineering tools` },
   { path: "/stack", method: "GET", desc: "languages, databases, platforms" },
   { path: "/experience", method: "GET", desc: "roles and production history" },
+  { path: "/blog", method: "GET", desc: "technical write-ups" },
   { path: "/github", method: "GET", desc: "repository metrics and commits" },
   { path: "/contact", method: "GET", desc: "communication channels" },
   { path: "/messages", method: "POST", desc: "open an email draft" },
@@ -38,6 +39,7 @@ export const API_DATA: Record<string, unknown> = {
       "/projects",
       "/stack",
       "/experience",
+      "/blog",
       "/github",
       "/contact",
       "/messages"

@@ -1,0 +1,71 @@
+import { describe, expect, test } from "bun:test";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { GET as getPostApi } from "@/app/api/blog/[slug]/route";
+import { GET as getRss } from "@/app/rss.xml/route";
+import sitemap from "@/app/sitemap";
+import { getPosts, parsePost } from "@/lib/blog";
+
+const details = "title: Hello\ndescription: A post\ndate: 2026-12-31";
+const callApi = (slug: string) =>
+  getPostApi(new Request(`https://bayue.my.id/api/blog/${slug}`), {
+    params: Promise.resolve({ slug }),
+  });
+
+describe("reading a post", () => {
+  test("separates the details from the text", () => {
+    expect(parsePost("hello", `---\n${details}\ntags: [go]\n---\n\nText\n\n---\n\nMore`)).toMatchObject({
+      title: "Hello",
+      date: "2026-12-31",
+      tags: ["go"],
+      reading_minutes: 1,
+      url: expect.stringMatching(/\/blog\/hello$/),
+      body: "Text\n\n---\n\nMore",
+    });
+  });
+
+  test("accepts Windows line endings", () => {
+    expect(parsePost("hello", `---\n${details}\n---\nText`.replaceAll("\n", "\r\n")).body).toBe("Text");
+  });
+
+  test("names the file and the problem when details are missing", () => {
+    expect(() => parsePost("hello", "Just text")).toThrow("content/blog/hello.md must start with");
+    expect(() => parsePost("hello", "---\ntitle: Hello\n---\nText")).toThrow("needs a description");
+    expect(() => parsePost("hello", `---\n${details.replace("2026-12-31", "2026-13-45")}\n---\nText`)).toThrow(
+      "needs a date"
+    );
+  });
+});
+
+describe("published posts", () => {
+  const posts = getPosts();
+
+  test("are listed newest first", () => {
+    const dates = posts.map((post) => post.date);
+    expect(dates.length).toBeGreaterThan(0);
+    expect(dates).toEqual(dates.toSorted().reverse());
+  });
+
+  test("only use images that exist on this site", () => {
+    for (const post of posts) {
+      for (const [, src] of post.body.matchAll(/!\[[^\]]*\]\(([^)\s]+)/g)) {
+        expect(src).toStartWith("/");
+        expect(existsSync(join("public", src))).toBe(true);
+      }
+    }
+  });
+
+  test("are available from the API, which 404s for unknown posts", async () => {
+    expect(await (await callApi(posts[0].slug)).json()).toEqual(posts[0]);
+    expect((await callApi("nope")).status).toBe(404);
+  });
+
+  test("appear in RSS, and in the sitemap only when this site is the original", async () => {
+    const rss = await (await getRss()).text();
+    const urls = sitemap().map((entry) => entry.url);
+    for (const post of posts) {
+      expect(rss).toContain(`<link>${post.url}</link>`);
+      expect(urls.includes(post.url)).toBe(!post.canonical);
+    }
+  });
+});

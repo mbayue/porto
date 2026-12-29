@@ -27,6 +27,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  // The post endpoint reads Markdown at request time, so ship the files with it.
+  outputFileTracingIncludes: { "/api/blog/*": ["./content/blog/**/*.md"] },
   async headers() {
     return [
       {
