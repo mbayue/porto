@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Printer, Minimize2, ExternalLink } from "lucide-react";
 import { profile } from "@/data/profile";
 import type { CvProject, PublicWork } from "@/lib/github";
-import { siteName } from "@/lib/site";
+import { displayUrl, siteName } from "@/lib/site";
 
 export default function CvDocument({
   projects,
@@ -105,7 +105,7 @@ export default function CvDocument({
               github.com/{profile.github}
             </a>
             <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-black underline underline-offset-2">
-              {profile.linkedin.replace(/^https?:\/\//, "")}
+              {displayUrl(profile.linkedin)}
             </a>
             <Link href="/" className="hover:text-black underline underline-offset-2">
               {siteName} (API Console)

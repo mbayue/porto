@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowUp } from "lucide-react";
 import { profile } from "@/data/profile";
 import { preferredScrollBehavior } from "@/lib/scroll";
+import { displayUrl } from "@/lib/site";
 
 export function SocialLinks() {
   return (
@@ -22,7 +23,7 @@ export function SocialLinks() {
         rel="noopener noreferrer"
         className="py-1 hover:text-white transition-colors inline-flex items-center min-h-[36px]"
       >
-        {profile.linkedin.replace(/^https?:\/\//, "")}
+        {displayUrl(profile.linkedin)}
       </a>
       <a
         href={`mailto:${profile.email}`}
