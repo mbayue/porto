@@ -16,6 +16,7 @@ Every route returns JSON when requested through `/api` or inspectable through th
 | `/api/projects` | Production apps and open-source tools with links and metrics |
 | `/api/experience` | Work history and engineering roles |
 | `/api/stack` | Languages, runtimes, frameworks, and tools |
+| `/api/blog` | Blog posts, newest first (`/api/blog/<slug>` returns one post's Markdown) |
 | `/api/github` | Public GitHub push events with commit messages |
 | `/api/contact` | Email, LinkedIn, GitHub, and CV links |
 | `POST /api/messages` | Message draft descriptor (the web UI opens a prefilled email) |
@@ -36,7 +37,8 @@ curl -s https://bayue.my.id/api/github
 ## Pages
 
 - `/` Web console with live route switching, JSON tree inspection, and formatted card views.
-- `/cv` Printable CV with clean type, compact toggle, and custom print styles (`Ctrl+P`).
+- `/blog` Technical write-ups, with an RSS feed at `/rss.xml`.
+- `/cv` Printable CV with GitHub figures refreshed hourly, clean type, compact toggle, and custom print styles (`Ctrl+P`).
 
 ## Tech Stack
 
@@ -50,18 +52,22 @@ curl -s https://bayue.my.id/api/github
 
 ```text
 porto/
+├── content/blog/           # Blog posts as Markdown files
 ├── public/                 # Static assets
 ├── src/
 │   ├── app/
 │   │   ├── api/            # Route handlers for /api and /api/[...route]
+│   │   ├── blog/           # Blog index and post pages
 │   │   ├── cv/             # Printable resume page
 │   │   ├── globals.css     # Tailwind v4 imports and print overrides
 │   │   ├── layout.tsx      # Root layout, metadata, fonts
-│   │   └── page.tsx        # API console web interface
+│   │   ├── ApiConsole.tsx  # API console web interface
+│   │   └── page.tsx        # Homepage
 │   ├── data/
 │   │   ├── apiData.ts      # Endpoint content and responses
 │   │   └── profile.ts      # Core bio and social links
 │   └── lib/
+│       ├── blog.ts         # Reads and checks blog posts
 │       └── github.ts       # GitHub API client with commit resolution
 ├── Dockerfile              # Multi-stage production container
 ├── next.config.ts          # Standalone build settings
@@ -97,6 +103,37 @@ bun run lint
 bun run test
 bun run build
 ```
+
+## Write a Blog Post
+
+Add a Markdown file to `content/blog/`. Its name becomes the address, so `my-post.md` is served at `/blog/my-post`.
+
+```markdown
+---
+title: My post
+description: One sentence for the blog list, search results and link previews.
+date: 2026-12-31
+tags: [typescript, postgres]
+---
+
+Post text in Markdown. Start headings at `##`.
+```
+
+Images, links, tables, code blocks and video all work:
+
+```markdown
+![What the image shows](/blog/my-post/image.webp)
+
+![What the video shows](/blog/my-post/demo.mp4)
+
+![What the YouTube video shows](https://youtu.be/VIDEO_ID)
+```
+
+Put image and video files in `public/blog/my-post/`; files on other sites are blocked by the security policy. WebP and PNG images get their width and height from the file, so the page doesn't jump while they load. For captions, add a WebVTT file with the same name next to the video, such as `demo.vtt` for `demo.mp4`.
+
+A YouTube address written as an image becomes a player, and its alt text names the player for screen readers. A bare YouTube address on its own line also becomes a player, without a name. Upload longer videos to YouTube to keep the repository small.
+
+If the post was published somewhere else first, add `canonical: https://...` so search engines treat that copy as the original.
 
 ## Docker
 

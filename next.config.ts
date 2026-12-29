@@ -17,6 +17,8 @@ const securityHeaders = [
       "img-src 'self' data:",
       "font-src 'self' data:",
       "connect-src 'self'",
+      // Embedded videos in blog posts.
+      "frame-src https://www.youtube-nocookie.com",
       "base-uri 'none'",
       "form-action 'self'",
       "frame-ancestors 'none'",
@@ -27,6 +29,10 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  // The footer's copyright year in prebuilt HTML; the browser then shows the current year.
+  env: { BUILD_YEAR: String(new Date().getUTCFullYear()) },
+  // The post endpoint reads Markdown at request time, so ship the files with it.
+  outputFileTracingIncludes: { "/api/blog/*": ["./content/blog/**/*.md"] },
   async headers() {
     return [
       {

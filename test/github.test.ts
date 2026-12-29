@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { API_DATA } from "@/data/apiData";
-import { getLiveGithubData } from "@/lib/github";
+import { profile } from "@/data/profile";
+import { getCvData, getLiveGithubData } from "@/lib/github";
 import { mockGithub, restoreGithub } from "./mockGithub";
 
 const user = { public_repos: 48, followers: 36, created_at: "2020-08-01T00:00:00Z" };
@@ -68,5 +69,49 @@ describe("GitHub activity feed", () => {
       ...(API_DATA["/github"] as object),
       _meta: { source: "snapshot_fallback", status: "cached" },
     });
+  });
+});
+
+describe("CV figures", () => {
+  const repo = (name: string, language: string | null, stars: number, extra = {}) => ({
+    full_name: `mbayue/${name}`,
+    private: false,
+    fork: false,
+    stargazers_count: stars,
+    language,
+    ...extra,
+  });
+  const reposPath = "/users/mbayue/repos";
+
+  test("count original public repositories, their stars and main languages", async () => {
+    mockGithub({
+      [userPath]: user,
+      [reposPath]: [
+        repo("pia-scrap", "Python", 20),
+        repo("kubik", "TypeScript", 1),
+        repo("macro", "TypeScript", 2),
+        repo("mbayue", null, 0),
+        repo("cypy", "Python", 50, { fork: true }),
+        repo("secret", "Go", 9, { private: true }),
+      ],
+    });
+    const { github, projects } = await getCvData();
+    expect(github).toEqual({
+      public_repositories: 5,
+      original_projects: 4,
+      repository_stars: 23,
+      followers: 36,
+      languages: { TypeScript: 66.7, Python: 33.3 },
+    });
+    expect(Object.keys(github.languages)).toEqual(["TypeScript", "Python"]);
+    expect(projects.map((p) => p.name)).toEqual(profile.projects.map((p) => p.name));
+    expect(projects.find((p) => p.name === "pia-scrap")?.stars).toBe(20);
+  });
+
+  test("fail instead of returning partial figures, so the last good page is kept", async () => {
+    mockGithub({ [userPath]: user });
+    await expect(getCvData()).rejects.toThrow("GitHub 404");
+    mockGithub({ [reposPath]: [repo("kubik", "TypeScript", 1)] });
+    await expect(getCvData()).rejects.toThrow("GitHub 404");
   });
 });

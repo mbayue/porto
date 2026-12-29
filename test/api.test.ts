@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { NextRequest } from "next/server";
 import { GET as getRoot } from "@/app/api/route";
 import { GET, POST } from "@/app/api/[...route]/route";
+import { GET as getBlog } from "@/app/api/blog/route";
 import { ROUTES } from "@/data/apiData";
 import { profile } from "@/data/profile";
 import { mockGithub, restoreGithub } from "./mockGithub";
@@ -26,7 +27,10 @@ describe("public API", () => {
 
   for (const route of ROUTES.filter(({ path }) => path !== "/")) {
     test(`${route.method} ${route.path} responds with JSON`, async () => {
-      const res = await call(route.method === "POST" ? POST : GET, route.path);
+      const res =
+        route.path === "/blog"
+          ? await getBlog()
+          : await call(route.method === "POST" ? POST : GET, route.path);
       expect(res.status).toBe(200);
       expect(res.headers.get("access-control-allow-origin")).toBe("*");
       expect(Object.keys(await res.json()).length).toBeGreaterThan(0);

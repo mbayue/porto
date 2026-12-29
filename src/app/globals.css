@@ -64,6 +64,128 @@ body {
   outline-offset: 2px;
 }
 
+/* Blog posts, rendered from Markdown */
+.post-body {
+  font-size: 0.9375rem;
+  line-height: 1.75;
+  color: #c8c8c8;
+  overflow-wrap: anywhere;
+}
+.post-body > * + * {
+  margin-top: 1.25rem;
+}
+.post-body :is(h2, h3, h4) {
+  font-family: var(--font-mono), Consolas, monospace;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #ffffff;
+}
+.post-body h2 {
+  margin-top: 3rem;
+  font-size: 1.375rem;
+}
+.post-body h3 {
+  margin-top: 2.25rem;
+  font-size: 1.125rem;
+}
+.post-body h4 {
+  margin-top: 1.75rem;
+  font-size: 1rem;
+}
+.post-body hr {
+  margin-block: 2.5rem;
+  border: 0;
+  border-top: 1px solid #222222;
+}
+.post-body hr + h2 {
+  margin-top: 0;
+}
+.post-body strong {
+  font-weight: 600;
+  color: #ffffff;
+}
+.post-body a {
+  color: #ffffff;
+  text-decoration: underline;
+  text-decoration-color: #777777;
+  text-underline-offset: 3px;
+}
+.post-body a:hover {
+  text-decoration-color: currentColor;
+}
+.post-body :is(ul, ol) {
+  padding-left: 1.5rem;
+}
+.post-body ul {
+  list-style: square;
+}
+.post-body ol {
+  list-style: decimal;
+}
+.post-body li + li {
+  margin-top: 0.6rem;
+}
+.post-body li::marker {
+  color: #8a8a8a;
+}
+.post-body blockquote {
+  padding-left: 1rem;
+  border-left: 2px solid #444444;
+  color: #b0b0b0;
+}
+.post-body :is(code, pre) {
+  font-family: var(--font-mono), Consolas, monospace;
+}
+.post-body :not(pre) > code {
+  padding: 0.1em 0.35em;
+  border: 1px solid #222222;
+  background: #141414;
+  font-size: 0.85em;
+}
+.post-body pre {
+  overflow-x: auto;
+  padding: 1rem;
+  border: 1px solid #222222;
+  background: #0a0a0a;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  overflow-wrap: normal;
+  font-variant-ligatures: none;
+}
+.post-body :is(img, video) {
+  width: 100%;
+  height: auto;
+  border: 1px solid #222222;
+}
+.post-body iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid #222222;
+}
+.post-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.post-body :is(th, td) {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #222222;
+  text-align: left;
+}
+.post-body .hljs-comment {
+  color: #8f8f8f;
+}
+.post-body :is(.hljs-string, .hljs-regexp) {
+  color: #8fd48c;
+}
+.post-body :is(.hljs-keyword, .hljs-literal, .hljs-built_in) {
+  color: #ffffff;
+  font-weight: 600;
+}
+.post-body :is(.hljs-number, .hljs-attr, .hljs-property) {
+  color: #b8b8b8;
+}
+
 /* Print utilities for /cv */
 @media print {
   @page {

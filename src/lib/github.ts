@@ -333,3 +333,100 @@ export async function getRepoStars(
   }
   return stars;
 }
+
+export type PublicWork = {
+  public_repositories: number;
+  original_projects: number;
+  repository_stars: number;
+  followers: number;
+  /** Percentage of original repositories by main language, largest first. */
+  languages: Record<string, number>;
+};
+
+export type CvProject = (typeof profile.projects)[number];
+
+type GithubRepo = {
+  full_name: string;
+  private: boolean;
+  fork: boolean;
+  stargazers_count: number;
+  language: string | null;
+};
+
+async function getPublicRepos(
+  username: string,
+  headers: Record<string, string>
+): Promise<GithubRepo[]> {
+  const repos: GithubRepo[] = [];
+  for (let page = 1; ; page++) {
+    const res = await fetch(
+      `https://api.github.com/users/${username}/repos?per_page=100&page=${page}`,
+      { headers, signal: AbortSignal.timeout(5000), next: { revalidate: 3600 } }
+    );
+    if (!res.ok) throw new Error(`GitHub ${res.status}`);
+    const batch = (await res.json()) as GithubRepo[];
+    repos.push(...batch.filter((repo) => !repo.private));
+    if (batch.length < 100) return repos;
+  }
+}
+
+function languageShares(repos: GithubRepo[]): Record<string, number> {
+  const counts = new Map<string, number>();
+  for (const { language } of repos) {
+    if (language) counts.set(language, (counts.get(language) ?? 0) + 1);
+  }
+  const total = [...counts.values()].reduce((sum, count) => sum + count, 0);
+  return Object.fromEntries(
+    [...counts]
+      .sort(([a, x], [b, y]) => y - x || a.localeCompare(b))
+      .map(([language, count]) => [language, Math.round((count / total) * 1000) / 10])
+  );
+}
+
+type CvData = { github: PublicWork; projects: CvProject[] };
+
+/** The figures saved in the repository, for when GitHub has never been reached. */
+export const savedCvData: CvData = {
+  github: API_DATA["/github"] as PublicWork,
+  projects: profile.projects,
+};
+
+/** Current GitHub figures for the CV. Throws when GitHub can't be reached. */
+export async function getCvData(): Promise<CvData> {
+  const token = (process.env.GITHUB_PAT || process.env.GITHUB_TOKEN)?.trim();
+  const username = process.env.GITHUB_USERNAME || profile.github;
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "mbayue-portfolio",
+    ...(token && { Authorization: `Bearer ${token}` }),
+  };
+
+  const [userRes, repos] = await Promise.all([
+    fetch(`https://api.github.com/users/${username}`, {
+      headers,
+      signal: AbortSignal.timeout(5000),
+      next: { revalidate: 3600 },
+    }),
+    getPublicRepos(username, headers),
+  ]);
+  if (!userRes.ok) throw new Error(`GitHub ${userRes.status}`);
+  const user = await userRes.json();
+
+  const originals = repos.filter((repo) => !repo.fork);
+  const starsByUrl = new Map(
+    repos.map((repo) => [`https://github.com/${repo.full_name}`, repo.stargazers_count])
+  );
+  return {
+    github: {
+      public_repositories: repos.length,
+      original_projects: originals.length,
+      repository_stars: originals.reduce((sum, repo) => sum + repo.stargazers_count, 0),
+      followers: user.followers,
+      languages: languageShares(originals),
+    },
+    projects: profile.projects.map((project) => {
+      const stars = starsByUrl.get(project.url);
+      return stars === undefined ? project : { ...project, stars };
+    }),
+  };
+}
