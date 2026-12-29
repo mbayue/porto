@@ -13,7 +13,8 @@ type GithubEvent = {
     distinct_size?: number;
     ref_type?: string;
     action?: string;
-    pull_request?: { title?: string };
+    number?: number;
+    pull_request?: { title?: string; number?: number };
     issue?: { title?: string };
   };
 };
@@ -24,6 +25,10 @@ type CommitEvent = GithubEvent & {
 };
 
 type GithubActivity = { repo: string; date: string; message: string };
+
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
 
 async function getCommitMessagesGraphQL(
   events: CommitEvent[],
@@ -83,6 +88,45 @@ async function getCommitMessage(repoName: string, sha: string, headers: Record<s
   }
 }
 
+/** `owner/name#number` for a pull request event whose payload carries no title. */
+function untitledPullRequest(event: GithubEvent): string | null {
+  if (event.type !== "PullRequestEvent" || event.payload?.pull_request?.title) return null;
+  const number = event.payload?.number ?? event.payload?.pull_request?.number;
+  return event.repo?.name && number ? `${event.repo.name}#${number}` : null;
+}
+
+/**
+ * GitHub's events API leaves titles out of pull request payloads, so look them
+ * up. Opened and merged events for one pull request share a single request.
+ */
+async function getPullRequestTitles(
+  events: GithubEvent[],
+  headers: Record<string, string>
+): Promise<Record<string, string>> {
+  const keys = new Set(
+    events.map(untitledPullRequest).filter((key): key is string => key !== null)
+  );
+  const titles: Record<string, string> = {};
+  await Promise.all(
+    [...keys].map(async (key) => {
+      const [repoName, number] = key.split("#");
+      try {
+        const res = await fetch(`https://api.github.com/repos/${repoName}/pulls/${number}`, {
+          headers,
+          signal: AbortSignal.timeout(5000),
+          next: { revalidate: 3600 },
+        });
+        if (!res.ok) return;
+        const { title } = await res.json();
+        if (title) titles[key] = title;
+      } catch {
+        // The feed falls back to a message without the title.
+      }
+    })
+  );
+  return titles;
+}
+
 export async function getLiveGithubData() {
   try {
     const token = process.env.GITHUB_PAT || process.env.GITHUB_TOKEN;
@@ -126,6 +170,7 @@ export async function getLiveGithubData() {
       if (Array.isArray(events) && events.length > 0) {
         const slicedEvents = events.slice(0, 6) as GithubEvent[];
         let commitMessageMap: Record<string, string> = {};
+        const pullRequestTitles = getPullRequestTitles(slicedEvents, headers);
 
         const eventsToFetch = slicedEvents.filter((e): e is CommitEvent => {
           if (e.type !== "PushEvent") return false;
@@ -165,6 +210,7 @@ export async function getLiveGithubData() {
           }
         }
 
+        const titles = await pullRequestTitles;
         recentActivity = slicedEvents.map((e) => {
           let message = "Repository activity";
 
@@ -194,11 +240,12 @@ export async function getLiveGithubData() {
             const ref = e.payload?.ref ? ` ${e.payload.ref}` : "";
             message = `Created ${refType}${ref}`;
           } else if (e.type === "PullRequestEvent") {
-            const action = e.payload?.action || "opened";
-            const title = e.payload?.pull_request?.title;
+            const action = capitalize(e.payload?.action || "opened");
+            const title =
+              e.payload?.pull_request?.title ?? titles[untitledPullRequest(e) ?? ""];
             message = title ? `${action} PR: ${title}` : `${action} pull request`;
           } else if (e.type === "IssuesEvent") {
-            const action = e.payload?.action || "opened";
+            const action = capitalize(e.payload?.action || "opened");
             const title = e.payload?.issue?.title;
             message = title ? `${action} issue: ${title}` : `${action} issue`;
           } else if (e.type === "ForkEvent") {

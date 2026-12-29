@@ -70,6 +70,11 @@ body {
     margin: 1cm;
     size: A4;
   }
+  /* A dark color scheme prints black page margins. */
+  :root {
+    color-scheme: light;
+    background: #ffffff !important;
+  }
   body {
     background: #ffffff !important;
     color: #000000 !important;

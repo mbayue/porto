@@ -90,11 +90,12 @@ bun run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-### Build
+### Check and Build
 
 ```bash
-bun run build
 bun run lint
+bun run test
+bun run build
 ```
 
 ## Docker

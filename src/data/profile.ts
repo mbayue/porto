@@ -25,9 +25,28 @@ export const profile = {
   ],
   focus: ["REST API design", "Query optimization", "Linux server deployment"],
   skills: {
-    backend: ["Node.js", "TypeScript", "Go", "Python", "NestJS", "REST APIs"],
-    databases: ["PostgreSQL", "MongoDB", "MySQL", "Redis"],
-    cloud_operations: ["AWS", "GCP", "Docker", "CI/CD", "Server Maintenance"],
+    backend: [
+      "Node.js",
+      "Bun",
+      "TypeScript",
+      "Go",
+      "Python",
+      "Java",
+      "Rust",
+      "NestJS",
+      "Spring Boot",
+      "REST APIs",
+    ],
+    databases: ["PostgreSQL", "MongoDB", "MySQL", "SQLite", "Redis"],
+    cloud_operations: [
+      "AWS",
+      "GCP",
+      "Cloudflare",
+      "Firebase",
+      "Docker",
+      "CI/CD",
+      "Server Maintenance",
+    ],
   },
   languages: [
     { name: "Bahasa Indonesia", level: "Native" },
@@ -82,6 +101,14 @@ export const profile = {
   ],
   projects: [
     {
+      name: "kubik",
+      category: "platform",
+      description:
+        "Sandbox router that runs commands and long-lived sessions across cloud sandbox providers, choosing by speed, cost, or failover.",
+      tags: ["TypeScript", "Bun", "Convex", "React"],
+      url: "https://kubik.my.id",
+    },
+    {
       name: "macro",
       category: "platform",
       description:
@@ -90,17 +117,17 @@ export const profile = {
       url: "https://macro.my.id",
     },
     {
-      name: "gitSdm",
+      name: "gitg",
       category: "web app",
       description:
-        "Interactive visualizer for repository structure, dependencies, and file connections.",
-      tags: ["React", "Vite", "Bun", "AI"],
-      url: "https://gsdm.site",
+        "Interactive dependency graphs for GitHub repositories, with change-impact tracing and answers grounded in stored facts. Successor to gitSdm.",
+      tags: ["TypeScript", "Bun", "Elysia", "PostgreSQL"],
+      url: "https://gitg.xyz",
     },
     {
       name: "pia-scrap",
       category: "tool",
-      stars: 16,
+      stars: 17,
       description:
         "Python scraper that extracts web novel chapters into clean EPUB files.",
       tags: ["Python", "Beautiful Soup", "EPUB"],
@@ -109,6 +136,7 @@ export const profile = {
     {
       name: "waka-pi",
       category: "tool",
+      stars: 4,
       description:
         "WakaTime plugin for the Pi and Oh-My-Pi coding agents, reporting coding activity automatically.",
       tags: ["TypeScript", "WakaTime", "Pi"],
