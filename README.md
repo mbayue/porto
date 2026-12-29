@@ -38,7 +38,7 @@ curl -s https://bayue.my.id/api/github
 
 - `/` Web console with live route switching, JSON tree inspection, and formatted card views.
 - `/blog` Technical write-ups, with an RSS feed at `/rss.xml`.
-- `/cv` Printable CV with clean type, compact toggle, and custom print styles (`Ctrl+P`).
+- `/cv` Printable CV with GitHub figures refreshed hourly, clean type, compact toggle, and custom print styles (`Ctrl+P`).
 
 ## Tech Stack
 
