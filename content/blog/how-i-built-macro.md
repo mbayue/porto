@@ -76,4 +76,4 @@ You can try it directly without signing in (using the Demo Target or the 5-check
 - **GitHub (MIT + `.kiro/` specs):** [https://github.com/mbayue/macro](https://github.com/mbayue/macro)
 - **Demo video (2m 33s):**
 
-https://youtu.be/z1wPeOaswhY
+![Macro demo for the Kiroween 2026 hackathon](https://youtu.be/z1wPeOaswhY)
