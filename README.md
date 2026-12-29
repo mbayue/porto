@@ -126,10 +126,12 @@ Images, links, tables, code blocks and video all work:
 
 ![What the video shows](/blog/my-post/demo.mp4)
 
-https://youtu.be/VIDEO_ID
+![What the YouTube video shows](https://youtu.be/VIDEO_ID)
 ```
 
-Put image and video files in `public/blog/my-post/`; files on other sites are blocked by the security policy. A YouTube address on its own line becomes a player. Upload longer videos to YouTube to keep the repository small.
+Put image and video files in `public/blog/my-post/`; files on other sites are blocked by the security policy. WebP and PNG images get their width and height from the file, so the page doesn't jump while they load. For captions, add a WebVTT file with the same name next to the video, such as `demo.vtt` for `demo.mp4`.
+
+A YouTube address written as an image becomes a player, and its alt text names the player for screen readers. A bare YouTube address on its own line also becomes a player, without a name. Upload longer videos to YouTube to keep the repository small.
 
 If the post was published somewhere else first, add `canonical: https://...` so search engines treat that copy as the original.
 

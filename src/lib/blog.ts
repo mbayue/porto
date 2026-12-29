@@ -1,8 +1,10 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import GithubSlugger from "github-slugger";
 import { parse } from "yaml";
+import { markdownSections } from "@/lib/markdown";
 import { siteUrl } from "@/lib/site";
+
+export { formatPostDate } from "@/lib/postDate";
 
 export interface PostSummary {
   slug: string;
@@ -27,7 +29,11 @@ const WORDS_PER_MINUTE = 230;
 
 /** Reads one Markdown file. Throws on missing details, so a bad post fails the build. */
 export function parsePost(slug: string, source: string): Post {
-  const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
+  // A byte order mark (some Windows editors add one) and a file that ends right
+  // after the closing --- are both fine.
+  const match = source
+    .replace(/^\uFEFF/, "")
+    .match(/^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n([\s\S]*))?$/);
   if (!match) throw new Error(`content/blog/${slug}.md must start with a --- details block.`);
 
   const details = (parse(match[1]) ?? {}) as Record<string, unknown>;
@@ -37,11 +43,27 @@ export function parsePost(slug: string, source: string): Post {
     }
   }
   const date = details.date as string;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) {
+  // Comparing after a round trip rejects days that don't exist, such as 2026-02-30,
+  // which Date would otherwise move into the next month.
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+    Number.isNaN(Date.parse(date)) ||
+    new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10) !== date
+  ) {
     throw new Error(`content/blog/${slug}.md needs a date like 2026-12-31.`);
   }
 
-  const body = match[2].trim();
+  const { canonical } = details;
+  if (
+    canonical !== undefined &&
+    (typeof canonical !== "string" ||
+      !URL.canParse(canonical) ||
+      !/^https?:$/.test(new URL(canonical).protocol))
+  ) {
+    throw new Error(`content/blog/${slug}.md needs a canonical like https://dev.to/you/post.`);
+  }
+
+  const body = (match[2] ?? "").trim();
   return {
     slug,
     title: details.title as string,
@@ -50,7 +72,7 @@ export function parsePost(slug: string, source: string): Post {
     tags: Array.isArray(details.tags) ? details.tags.map(String) : [],
     reading_minutes: Math.max(1, Math.round(body.split(/\s+/).length / WORDS_PER_MINUTE)),
     url: `${siteUrl}/blog/${slug}`,
-    ...(typeof details.canonical === "string" && { canonical: details.canonical }),
+    ...(typeof canonical === "string" && { canonical }),
     body,
   };
 }
@@ -72,24 +94,7 @@ export function summarize(post: Post): PostSummary {
   return summary;
 }
 
-/** The post's `##` headings as plain text, with the ids that `rehype-slug` gives them. */
+/** The post's `##` headings as plain text, with the ids they have on the page. */
 export function postSections(post: Post): { id: string; title: string }[] {
-  const prose = post.body.replace(/^(```|~~~)[\s\S]*?^\1/gm, "");
-  const slugger = new GithubSlugger();
-  return [...prose.matchAll(/^(#{1,6}) +(.+)$/gm)]
-    .map(([, level, text]) => {
-      const title = text.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[`*]/g, "").trim();
-      return { level, title, id: slugger.slug(title) };
-    })
-    .filter(({ level }) => level === "##")
-    .map(({ id, title }) => ({ id, title }));
-}
-
-export function formatPostDate(date: string): string {
-  return new Date(date).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
+  return markdownSections(post.body);
 }

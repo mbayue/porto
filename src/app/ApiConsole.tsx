@@ -19,6 +19,7 @@ import SiteFooter, { SocialLinks } from "./SiteFooter";
 import SiteHeader from "./SiteHeader";
 import { profile } from "@/data/profile";
 import type { PostSummary } from "@/lib/blog";
+import { formatPostDate } from "@/lib/postDate";
 
 type JsonValue =
   | string
@@ -615,7 +616,8 @@ export default function ApiConsole({ posts }: { posts: PostSummary[] }) {
                             </Link>
                             <p className="mt-1.5 text-xs text-[#aaaaaa] leading-relaxed">{post.description}</p>
                             <p className="mt-2 text-[11px] text-[#a8a8a8]">
-                              {post.date} • {post.reading_minutes} min read
+                              <time dateTime={post.date}>{formatPostDate(post.date)}</time> •{" "}
+                              {post.reading_minutes} min read
                             </p>
                           </div>
                         ))}

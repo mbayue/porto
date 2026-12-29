@@ -3,12 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import Markdown, { type Components } from "react-markdown";
-import rehypeHighlight from "rehype-highlight";
-import rehypeSlug from "rehype-slug";
-import remarkGfm from "remark-gfm";
 import { profile } from "@/data/profile";
 import { getPost, getPosts, postSections } from "@/lib/blog";
-import { isVideoFile, youtubeId } from "@/lib/media";
+import { captionsFor, publicImageSize } from "@/lib/imageSize";
+import { rehypePlugins, remarkPlugins } from "@/lib/markdown";
+import { isExternalLink, isVideoFile, youtubeId } from "@/lib/media";
 import { siteName, siteUrl } from "@/lib/site";
 import { PostMeta } from "../PostMeta";
 
@@ -46,6 +45,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+function YouTubePlayer({ id, title }: { id: string; title?: string }) {
+  return (
+    <iframe
+      src={`https://www.youtube-nocookie.com/embed/${id}`}
+      // Each player needs its own name, so screen reader users can tell them apart.
+      title={title ? `YouTube video: ${title}` : `YouTube video ${id}`}
+      loading="lazy"
+      allow="encrypted-media; picture-in-picture; fullscreen"
+      referrerPolicy="strict-origin-when-cross-origin"
+    />
+  );
+}
+
 const components: Components = {
   // A paragraph that is only a YouTube address becomes a player.
   p: ({ node, children, ...props }) => {
@@ -54,22 +66,12 @@ const components: Components = {
       const href = String(only.properties.href);
       const label = only.children[0];
       const id = label?.type === "text" && label.value === href ? youtubeId(href) : null;
-      if (id) {
-        return (
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/${id}`}
-            title="YouTube video player"
-            loading="lazy"
-            allow="encrypted-media; picture-in-picture; fullscreen"
-            referrerPolicy="strict-origin-when-cross-origin"
-          />
-        );
-      }
+      if (id) return <YouTubePlayer id={id} />;
     }
     return <p {...props}>{children}</p>;
   },
   a: ({ node: _node, href = "", children, ...props }) => {
-    const external = /^https?:/.test(href) && !href.startsWith(siteUrl);
+    const external = isExternalLink(href, siteUrl);
     return (
       <a href={href} {...props} {...(external && { target: "_blank", rel: "noopener noreferrer" })}>
         {children}
@@ -78,13 +80,26 @@ const components: Components = {
   },
   // Lets keyboard users scroll code that is wider than the page.
   pre: ({ node: _node, ...props }) => <pre tabIndex={0} {...props} />,
-  img: ({ node: _node, alt = "", src, ...props }) =>
-    typeof src === "string" && isVideoFile(src) ? (
-      <video src={src} aria-label={alt} controls playsInline preload="metadata" />
-    ) : (
+  img: ({ node: _node, alt = "", src, ...props }) => {
+    if (typeof src !== "string") return null;
+    // `![What it shows](https://youtu.be/…)` becomes a player named after its alt text.
+    const videoId = youtubeId(src);
+    if (videoId) return <YouTubePlayer id={videoId} title={alt} />;
+    if (isVideoFile(src)) {
+      const captions = captionsFor(src);
+      return (
+        <video src={src} aria-label={alt} controls playsInline preload="metadata">
+          {captions && <track kind="captions" src={captions} srcLang="en" label="English" default />}
+        </video>
+      );
+    }
+    // Width and height let the browser reserve the space before the image loads.
+    const size = publicImageSize(src);
+    return (
       // eslint-disable-next-line @next/next/no-img-element -- post images are already sized WebP files
-      <img src={src} alt={alt} loading="lazy" decoding="async" {...props} />
-    ),
+      <img src={src} alt={alt} loading="lazy" decoding="async" {...size} {...props} />
+    );
+  },
   table: ({ node: _node, ...props }) => (
     <div className="overflow-x-auto">
       <table {...props} />
@@ -143,11 +158,7 @@ export default async function PostPage({ params }: Props) {
       </header>
       <div className="pt-10 grid gap-x-16 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="post-body min-w-0 max-w-[800px]">
-          <Markdown
-            remarkPlugins={[remarkGfm]}
-            rehypePlugins={[rehypeSlug, rehypeHighlight]}
-            components={components}
-          >
+          <Markdown remarkPlugins={remarkPlugins} rehypePlugins={rehypePlugins} components={components}>
             {post.body}
           </Markdown>
         </div>
