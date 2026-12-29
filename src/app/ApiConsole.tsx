@@ -7,14 +7,16 @@ import {
   Check,
   ExternalLink,
   Mail,
-  ArrowUp,
   Terminal,
   FileText,
   Layers,
   Code2
 } from "lucide-react";
 import { API_DATA, ROUTES } from "@/data/apiData";
-import { siteUrl, siteVersion, siteName } from "@/lib/site";
+import { preferredScrollBehavior } from "@/lib/scroll";
+import { siteUrl } from "@/lib/site";
+import SiteFooter, { SocialLinks } from "./SiteFooter";
+import SiteHeader from "./SiteHeader";
 import { profile } from "@/data/profile";
 import type { PostSummary } from "@/lib/blog";
 
@@ -58,12 +60,6 @@ interface JsonNodeProps {
   k: string | null;
   val: JsonValue;
   depth?: number;
-}
-
-function preferredScrollBehavior(): ScrollBehavior {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ? "auto"
-    : "smooth";
 }
 
 function JsonTree({ k, val, depth = 0 }: JsonNodeProps) {
@@ -282,42 +278,7 @@ export default function ApiConsole({ posts }: { posts: PostSummary[] }) {
 
   return (
     <div className="min-h-screen bg-black text-[#ededed] font-mono antialiased selection:bg-white selection:text-black">
-      {/* Site Header */}
-      <header className="sticky top-0 z-50 bg-black/90 backdrop-blur-md border-b border-[#222222]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-8 h-[62px] flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Link href="/" className="font-semibold text-sm tracking-tight text-white flex items-center gap-1.5 py-2">
-              <span translate="no">{siteName}</span>
-            </Link>
-            <span className="text-xs text-[#b0b0b0] border border-[#222222] px-2 py-0.5">
-              {siteVersion}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2 sm:gap-2.5">
-            <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-[#03b000] border border-[#03b000]/40 px-2.5 py-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#03b000] animate-pulse motion-reduce:animate-none" aria-hidden="true" />
-              <span>200 OK</span>
-            </span>
-
-            <Link
-              href="/blog"
-              className="inline-flex items-center text-xs font-medium text-white border border-[#222222] hover:border-white px-3 py-1.5 min-h-[36px] transition-colors"
-            >
-              Blog
-            </Link>
-
-            <Link
-              href="/cv"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-black bg-white hover:bg-[#e0e0e0] border border-white px-3 py-1.5 min-h-[36px] transition-colors whitespace-nowrap shrink-0"
-            >
-              <FileText className="w-3.5 h-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Get my CV</span>
-              <span className="sm:hidden">CV</span>
-            </Link>
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main id="main-content" className="max-w-[1280px] mx-auto px-4 sm:px-8">
         {/* Masthead */}
@@ -895,50 +856,10 @@ export default function ApiConsole({ posts }: { posts: PostSummary[] }) {
             </div>
           </div>
 
-          {/* Social Channels */}
-          <div className="flex flex-wrap gap-x-6 gap-y-3 pt-2 text-sm text-[#c8c8c8]">
-            <a
-              href={`https://github.com/${profile.github}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="py-1 hover:text-white transition-colors inline-flex items-center min-h-[36px]"
-            >
-              github.com/{profile.github}
-            </a>
-            <a
-              href={profile.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="py-1 hover:text-white transition-colors inline-flex items-center min-h-[36px]"
-            >
-              {profile.linkedin.replace(/^https?:\/\//, "")}
-            </a>
-            <a
-              href={`mailto:${profile.email}`}
-              className="py-1 hover:text-white transition-colors inline-flex items-center min-h-[36px]"
-            >
-              {profile.email}
-            </a>
-          </div>
+          <SocialLinks />
         </section>
 
-        {/* Footer */}
-        <footer className="py-8 border-t border-[#181818] flex flex-wrap items-center justify-between gap-4 text-sm text-[#a8a8a8]">
-          <p>© {new Intl.DateTimeFormat(undefined, { year: "numeric" }).format(new Date())} {profile.shortName}. Built in Indonesia.</p>
-          <div className="flex items-center gap-6">
-            <Link href="/cv" className="py-1 hover:text-white transition-colors underline underline-offset-2 inline-flex items-center min-h-[36px]">
-              Printable CV (/cv)
-            </Link>
-            <button
-              type="button"
-              onClick={() => window.scrollTo({ top: 0, behavior: preferredScrollBehavior() })}
-              className="py-1 hover:text-white transition-colors inline-flex items-center gap-1 min-h-[36px]"
-            >
-              <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Back to top</span>
-            </button>
-          </div>
-        </footer>
+        <SiteFooter />
       </main>
     </div>
   );

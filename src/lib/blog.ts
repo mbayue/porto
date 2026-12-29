@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import GithubSlugger from "github-slugger";
 import { parse } from "yaml";
 import { siteUrl } from "@/lib/site";
 
@@ -71,10 +72,17 @@ export function summarize(post: Post): PostSummary {
   return summary;
 }
 
-/** The post's `##` headings as plain text, skipping code blocks. */
-export function sectionTitles(post: Post): string[] {
+/** The post's `##` headings as plain text, with the ids that `rehype-slug` gives them. */
+export function postSections(post: Post): { id: string; title: string }[] {
   const prose = post.body.replace(/^(```|~~~)[\s\S]*?^\1/gm, "");
-  return [...prose.matchAll(/^## +(.+)$/gm)].map(([, title]) => title.replace(/[`*_]/g, "").trim());
+  const slugger = new GithubSlugger();
+  return [...prose.matchAll(/^(#{1,6}) +(.+)$/gm)]
+    .map(([, level, text]) => {
+      const title = text.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[`*]/g, "").trim();
+      return { level, title, id: slugger.slug(title) };
+    })
+    .filter(({ level }) => level === "##")
+    .map(({ id, title }) => ({ id, title }));
 }
 
 export function formatPostDate(date: string): string {

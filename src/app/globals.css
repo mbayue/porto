@@ -66,10 +66,9 @@ body {
 
 /* Blog posts, rendered from Markdown */
 .post-body {
-  font-family: var(--font-sans), system-ui, sans-serif;
-  font-size: 1.0625rem;
+  font-size: 0.9375rem;
   line-height: 1.75;
-  color: #d0d0d0;
+  color: #c8c8c8;
   overflow-wrap: anywhere;
 }
 .post-body > * + * {

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 import Markdown, { type Components } from "react-markdown";
 import rehypeHighlight from "rehype-highlight";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import { profile } from "@/data/profile";
-import { getPost, getPosts } from "@/lib/blog";
+import { getPost, getPosts, postSections } from "@/lib/blog";
 import { isVideoFile, youtubeId } from "@/lib/media";
 import { siteName, siteUrl } from "@/lib/site";
 import { PostMeta } from "../PostMeta";
@@ -106,14 +108,23 @@ export default async function PostPage({ params }: Props) {
     author: { "@type": "Person", name: profile.name, url: siteUrl },
   };
 
+  const sections = postSections(post);
+
   return (
-    <article className="max-w-[756px] mx-auto">
+    <article className="py-12 sm:py-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <header className="pb-8 mb-8 border-b border-[#222222]">
-        <h1 className="text-2xl sm:text-4xl font-medium tracking-tight leading-tight mb-5">{post.title}</h1>
+      <header className="pb-10 border-b border-[#181818]">
+        <Link
+          href="/blog"
+          className="inline-flex items-center gap-1.5 mb-5 text-[13px] text-[#b0b0b0] underline-offset-4 hover:text-white hover:underline"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>All posts</span>
+        </Link>
+        <h1 className="mb-6 max-w-4xl text-2xl sm:text-4xl font-medium tracking-tight leading-[1.15]">{post.title}</h1>
         <PostMeta post={post} />
         {post.canonical && (
           <p className="mt-4 text-xs text-[#a0a0a0]">
@@ -130,14 +141,34 @@ export default async function PostPage({ params }: Props) {
           </p>
         )}
       </header>
-      <div className="post-body">
-        <Markdown
-          remarkPlugins={[remarkGfm]}
-          rehypePlugins={[rehypeSlug, rehypeHighlight]}
-          components={components}
-        >
-          {post.body}
-        </Markdown>
+      <div className="pt-10 grid gap-x-16 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="post-body min-w-0 max-w-[800px]">
+          <Markdown
+            remarkPlugins={[remarkGfm]}
+            rehypePlugins={[rehypeSlug, rehypeHighlight]}
+            components={components}
+          >
+            {post.body}
+          </Markdown>
+        </div>
+        {sections.length > 1 && (
+          <nav aria-labelledby="sections-heading" className="hidden lg:block">
+            <div className="sticky top-[102px] pl-6 border-l border-[#222222]">
+              <h2 id="sections-heading" className="text-[13px] font-semibold text-white">
+                In this post
+              </h2>
+              <ul className="mt-4 space-y-3 text-[13px] text-[#a8a8a8] leading-relaxed">
+                {sections.map(({ id, title }) => (
+                  <li key={id}>
+                    <a href={`#${id}`} className="hover:text-white hover:underline underline-offset-4">
+                      {title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </nav>
+        )}
       </div>
     </article>
   );

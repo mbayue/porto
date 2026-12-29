@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { profile } from "@/data/profile";
-import { getPosts, sectionTitles } from "@/lib/blog";
+import { getPosts, postSections } from "@/lib/blog";
 import { siteName } from "@/lib/site";
 import { PostMeta } from "./PostMeta";
 
@@ -24,13 +24,24 @@ export const metadata: Metadata = {
 };
 
 export default function BlogPage() {
-  const [latest, ...older] = getPosts();
-  const sections = latest ? sectionTitles(latest) : [];
+  const posts = getPosts();
+  const [latest, ...older] = posts;
+  const sections = latest ? postSections(latest) : [];
 
   return (
-    <>
-      <h1 className="text-3xl sm:text-5xl font-medium tracking-tight">Blog</h1>
-      <p className="mt-4 text-[15px] text-[#b8b8b8] leading-relaxed max-w-2xl">
+    <div className="py-12 sm:py-16">
+      <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#b0b0b0] mb-5">
+        <span className="text-white border border-[#444444] px-1.5 py-0.5">GET</span>
+        <span>/blog</span>
+        <span className="text-[#666666]" aria-hidden="true">•</span>
+        <span>{posts.length === 1 ? "1 post" : `${posts.length} posts`}</span>
+        <span className="text-[#666666]" aria-hidden="true">•</span>
+        <a href="/rss.xml" className="underline underline-offset-4 hover:text-white">
+          RSS
+        </a>
+      </div>
+      <h1 className="text-3xl sm:text-5xl font-medium tracking-tight leading-[1.15]">Blog</h1>
+      <p className="mt-5 text-[15px] sm:text-base text-[#b8b8b8] leading-relaxed max-w-3xl">
         How I built things, why I chose what I chose, and what the numbers said.
       </p>
 
@@ -54,8 +65,8 @@ export default function BlogPage() {
             <div className="hidden lg:block p-8 border-l border-[#222222]">
               <h3 className="text-[13px] font-semibold text-white">In this post</h3>
               <ul className="mt-4 space-y-3 text-[13px] text-[#a8a8a8] leading-relaxed">
-                {sections.map((title) => (
-                  <li key={title}>{title}</li>
+                {sections.map(({ id, title }) => (
+                  <li key={id}>{title}</li>
                 ))}
               </ul>
             </div>
@@ -88,6 +99,6 @@ export default function BlogPage() {
           ))}
         </ul>
       )}
-    </>
+    </div>
   );
 }

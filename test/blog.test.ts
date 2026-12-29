@@ -1,10 +1,14 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import Markdown from "react-markdown";
+import rehypeSlug from "rehype-slug";
 import { GET as getPostApi } from "@/app/api/blog/[slug]/route";
 import { GET as getRss } from "@/app/rss.xml/route";
 import sitemap from "@/app/sitemap";
-import { getPosts, parsePost, sectionTitles } from "@/lib/blog";
+import { getPosts, parsePost, postSections } from "@/lib/blog";
 import { isVideoFile, youtubeId } from "@/lib/media";
 
 const details = "title: Hello\ndescription: A post\ndate: 2026-12-31";
@@ -29,9 +33,27 @@ describe("reading a post", () => {
     expect(parsePost("hello", `---\n${details}\n---\nText`.replaceAll("\n", "\r\n")).body).toBe("Text");
   });
 
-  test("lists its section titles as plain text, ignoring code", () => {
-    const body = "## Using `bun`\n\n```md\n## Not a section\n```\n\n### Detail\n\n## The **result**";
-    expect(sectionTitles(parsePost("hello", `---\n${details}\n---\n${body}`))).toEqual(["Using bun", "The result"]);
+  test("lists its sections with the ids used in the page, ignoring code", () => {
+    const body =
+      "## Using `bun`\n\n```md\n## Not a section\n```\n\n### The result\n\n## The **result**\n\n## See [the docs](https://bun.sh)";
+    const post = parsePost("hello", `---\n${details}\n---\n${body}`);
+    const sections = postSections(post);
+    expect(sections).toEqual([
+      { id: "using-bun", title: "Using bun" },
+      { id: "the-result-1", title: "The result" },
+      { id: "see-the-docs", title: "See the docs" },
+    ]);
+
+    for (const { body, ids } of [
+      { body: post.body, ids: sections },
+      ...getPosts().map((post) => ({ body: post.body, ids: postSections(post) })),
+    ]) {
+      const html = renderToStaticMarkup(
+        createElement(Markdown, { rehypePlugins: [rehypeSlug] }, body)
+      );
+      const rendered = [...html.matchAll(/<h2 id="([^"]+)"/g)].map(([, id]) => id);
+      expect(ids.map(({ id }) => id)).toEqual(rendered);
+    }
   });
 
   test("names the file and the problem when details are missing", () => {
